@@ -7,10 +7,17 @@ tag: Guías
 image: /blog/img/cancelar-dazn.webp
 imageAlt: Extracto bancario con un cargo de DAZN y los pasos para cancelarlo en dazn.com (Mi cuenta, Suscripción, Cancelar)
 imageCaption: DAZN se cancela en Mi cuenta › Suscripción. Si tu plan es anual, solo cancelas la renovación.
+updated: 2026-11-29
 short: Cancelar DAZN
 ---
 
 DAZN es de las suscripciones que más quejas acumulan en España por la baja. Y casi siempre por lo mismo: la gente cree que tiene un plan mensual que puede dejar cuando quiera, y descubre al cancelar que **tiene que seguir pagando hasta completar el año**. Te explicamos cómo saber qué plan tienes, cómo darte de baja y qué hacer si no te dejan.
+
+::: resumen
+- **¿DAZN tiene permanencia?** Depende del plan. El **mensual no tiene**. El **anual con pago mensual sí**: te comprometes a 12 meses aunque pagues cada mes.
+- **Cómo saber cuál tienes:** dazn.com › Mi cuenta › Suscripción. Si pone «anual», tienes permanencia.
+- **Cómo darte de baja:** en la misma pantalla, **Cancelar suscripción**. Guarda la confirmación.
+:::
 
 ## Primero: ¿qué plan de DAZN tienes?
 

@@ -83,6 +83,10 @@ No. Se cancela en la web o la app de Amazon, en Membresías y suscripciones.
 
 Los prestados de Kindle Unlimited, sí, cuando acaba el mes pagado. Los que compraste, no.
 
+### ¿Cómo cancelo la suscripción de Kindle Unlimited desde el móvil?
+
+Desde la app de **Amazon** (no la de Kindle): **Tú** › **Tu cuenta** › **Membresías y suscripciones** › Kindle Unlimited › Cancelar. También puedes hacerlo desde el navegador del móvil en amazon.es.
+
 ### ¿Cómo cancelo la prueba gratis de Kindle Unlimited?
 
 Igual que la suscripción: en Membresías y suscripciones › Kindle Unlimited › Cancelar. Si lo haces el mismo día que la activas, la sigues teniendo hasta que acabe y no te cobran nada.

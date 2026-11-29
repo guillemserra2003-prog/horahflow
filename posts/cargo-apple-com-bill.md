@@ -1,7 +1,7 @@
 ---
 title: "Cargo «APPLE.COM/BILL» en la tarjeta: qué es y cómo cancelarlo"
 seoTitle: "APPLE.COM/BILL en tu banco: qué es y cómo cancelarlo (2026)"
-description: APPLE.COM/BILL es el nombre con el que Apple cobra tus suscripciones y compras (iCloud, Apple Music, apps). Mira qué es cada importe, cómo cancelarlo en el iPhone y cómo pedir el reembolso.
+description: APPLE.COM/BILL (o ITUNES.COM/BILL) es el nombre con el que Apple cobra tus suscripciones y compras (iCloud, Apple Music, apps). Mira qué es cada importe, cómo cancelarlo en el iPhone y cómo pedir el reembolso.
 updated: 2026-11-24
 date: 2026-11-15
 tag: Guías
@@ -20,7 +20,7 @@ Miras el extracto del banco y ves un cargo de 2,99 €, 9,99 € o 14,99 € a n
 - **Para recuperar el dinero:** pide el reembolso en reportaproblem.apple.com.
 :::
 
-## Qué es el cargo APPLE.COM/BILL
+## Qué es el cargo APPLE.COM/BILL (o ITUNES.COM/BILL)
 
 Es el nombre con el que Apple aparece en tu banco cuando te cobra algo de tu **cuenta de Apple** (el antiguo ID de Apple). Según Apple, sale cuando:
 
