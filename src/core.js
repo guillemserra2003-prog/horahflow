@@ -8,6 +8,11 @@ const CFG = Object.assign({
   gmailMaxMessages: 400
 }, window.HF_CONFIG || {});
 
+// Oferta temporal (site.config.json › offer). Se apaga sola al pasar la fecha.
+function offer() {
+  const o = CFG.offer; if (!o || !o.enabled || !o.code) return null;
+  return Date.now() < new Date(o.until).getTime() ? o : null;
+}
 const E = window.HFEngine;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];

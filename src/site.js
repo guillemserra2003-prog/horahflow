@@ -71,7 +71,9 @@ let billingYear = false;
 
 function navHTML() {
   const logged = !!Auth.user && !Auth.user.demo;
-  return `<header class="nav" id="nav"><div class="wrap">
+  const o = offer();
+  const bar = o ? `<div class="offer-bar"><b>${esc(o.name)}:</b> ${o.pct} % de descuento en Pro${o.months ? ` durante ${o.months} meses (o en tu primer año)` : ''} con el código <code>${esc(o.code)}</code> · hasta el ${new Date(o.until).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })} <a href="#precios">Ver precios →</a></div>` : '';
+  return `${bar}<header class="nav" id="nav"><div class="wrap">
     <a href="#inicio" class="logo"><img src="${LOGO}" alt="HorahFlow"></a>
     <nav class="links">
       <a href="/calculadora-suscripciones/" class="nav-calc">Calculadora <span class="nav-free">Gratis</span></a><a href="#como-funciona">Cómo funciona</a><a href="#demo">Demo</a><a href="#precios">Precios</a><a href="/blog/">Blog</a>
@@ -280,6 +282,8 @@ function renderLanding(scrollTo) {
 function plansHTML() {
   const p = billingYear ? { pro: '2,99', biz: '14,25' } : { pro: '3,99', biz: '18,99' };
   const per = billingYear ? 'al mes, facturado anualmente' : 'al mes';
+  const o = offer(), cut = v => { const c = Math.round(parseFloat(v.replace(',', '.')) * 100); return ((c - Math.round(c * (o ? o.pct : 0) / 100)) / 100).toFixed(2).replace('.', ','); };
+  const proPrice = o ? `<div class="price num"><s class="was">${p.pro} €</s> ${cut(p.pro)} €</div><div class="per">${per}${billingYear ? ' el primer año' : o.months ? ` los ${o.months} primeros meses` : ''}</div><div class="offer-tag">${esc(o.name)} · código <b>${esc(o.code)}</b> (se aplica solo)</div>` : `<div class="price num">${p.pro} €</div><div class="per">${per}</div>`;
   const li = arr => arr.map(x => `<li>${I.check}<span>${x}</span></li>`).join('');
   return `
   <div class="plan"><h3>Gratis</h3><p class="desc">Para descubrir tus fugas por primera vez.</p>
@@ -287,7 +291,7 @@ function plansHTML() {
     <ul>${li(['1 correo con reenvío automático', 'Subir archivos y pegar recibos sin límite', 'Suscripciones, fugas y calendario de cobros', 'Alternativas gratuitas', 'Flow: 15 preguntas al día', 'Importa y analiza tus últimos 3 meses'])}</ul>
     <a class="btn btn-ghost btn-block" href="#registro">Empezar gratis</a></div>
   <div class="plan pop"><span class="tag">Más elegido</span><h3>Pro</h3><p class="desc">Para que HorahFlow vigile por ti y te avise antes de pagar.</p>
-    <div class="price num">${p.pro} €</div><div class="per">${per}</div>
+    ${proPrice}
     <ul>${li(['Hasta 5 correos con reenvío automático', '<b>Aviso por email</b> antes de cada cobro', 'Alerta por email de duplicados, subidas y pruebas que pasan a pago', 'Resumen mensual por email', '<b>Lee extractos y liquidaciones en PDF</b> de bancos y financieras', 'Exportar a CSV / Excel', 'Flow: 300 preguntas al día', '<b>24 meses</b> de historial: importa y analiza tus recibos de los últimos 2 años'])}</ul>
     <button class="btn btn-dark btn-block" data-buy="pro">Pasar a Pro</button></div>
   <div class="plan"><h3>Empresas</h3><p class="desc">Para autónomos y pymes con muchos correos y gastos de empresa.</p>
@@ -317,7 +321,7 @@ function checkout(plan) {
   const link = plan === 'pro' ? (billingYear ? L.proYear || L.pro : L.pro) : (billingYear ? L.businessYear || L.business : L.business);
   if (link) {
     const sep = link.includes('?') ? '&' : '?';
-    const url = link + sep + 'prefilled_email=' + encodeURIComponent(Auth.user.email) + (Auth.user.id ? '&client_reference_id=' + encodeURIComponent(Auth.user.id) : '');
+    const url = link + sep + 'prefilled_email=' + encodeURIComponent(Auth.user.email) + (Auth.user.id ? '&client_reference_id=' + encodeURIComponent(Auth.user.id) : '') + (offer() && plan === 'pro' ? '&prefilled_promo_code=' + encodeURIComponent(offer().code) : '');
     modal(`<h2>Pasar a ${PLANS[plan].name}</h2><p class="hint" style="font-size:15px;margin:8px 0 20px">El pago lo gestiona Stripe de forma segura. Al terminar volverás a HorahFlow y tu plan se activará automáticamente. Puedes cancelar cuando quieras.</p>
       <a class="btn btn-dark btn-block" href="${esc(url)}">Continuar al pago seguro ${I.arrow}</a>`);
     return;

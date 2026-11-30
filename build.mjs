@@ -230,7 +230,7 @@ fs.copyFileSync(path.join(ROOT, "src", "calc-mini.js"), path.join(DIST, "assets"
 const faqCtx = vm.createContext({}); const FAQ = vm.runInContext(SRC("faq.js") + "\n;FAQ", faqCtx);
 const HOME_TITLE = "HorahFlow · Controla tus suscripciones y gastos desde tu correo";
 const HOME_DESC = "HorahFlow lee los recibos de tu correo y encuentra suscripciones olvidadas, subidas de precio y cobros duplicados. Descubre cuánto puedes ahorrar.";
-const appConfig = { googleClientId: CFG.googleClientId, supabaseUrl: CFG.supabaseUrl, supabaseAnonKey: CFG.supabaseAnonKey, stripe: CFG.stripe, legal: CFG.legal };
+const appConfig = { googleClientId: CFG.googleClientId, supabaseUrl: CFG.supabaseUrl, supabaseAnonKey: CFG.supabaseAnonKey, stripe: CFG.stripe, legal: CFG.legal, offer: CFG.offer || null };
 const postsMeta = posts.slice(0, 6).map(p => ({ slug: p.slug, title: p.title, short: p.short, description: p.description, tag: p.tag, image: p.image, imageAlt: p.imageAlt, dateText: fmtDate(p.date), min: p.min }));
 const homeLd = { "@context": "https://schema.org", "@graph": [
   { "@type": "Organization", "@id": SITE + "/#org", name: "HorahFlow", url: SITE + "/", logo: `${SITE}/assets/logo.png`, email: "hola@horahflow.com" },

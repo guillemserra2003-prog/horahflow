@@ -669,3 +669,8 @@ textarea.input{height:auto;min-height:150px;padding:12px 14px;resize:vertical;fo
 .mcalc-tip code{white-space:nowrap}
 @media (max-width:560px){.mcalc-chips{gap:6px}.mcalc-chips button{padding:7px 10px;font-size:13.5px}.mcalc-chips button i{font-size:12px}}
 .mn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.mn-grid .lbl .hint{font-weight:500}@media(max-width:520px){.mn-grid{grid-template-columns:1fr}}
+.offer-bar{background:#16151F;color:#fff;text-align:center;font-size:14px;padding:9px 14px;line-height:1.4}
+.offer-bar code{background:#2F8F5B;color:#fff;padding:1px 7px;border-radius:6px;font-weight:800;font-family:inherit}
+.offer-bar a{color:#9BE3B9;font-weight:700;margin-left:6px;white-space:nowrap}
+.price .was{font-size:.55em;color:var(--faint,#9A97AB);font-weight:600;margin-right:4px}
+.offer-tag{display:inline-block;margin:8px 0 2px;background:var(--green-soft,#E7F5EC);color:#1F6B42;font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px}

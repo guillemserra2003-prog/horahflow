@@ -18,5 +18,13 @@
     "email": "gserrasentinella@gmail.com",
     "nif": "53399877H",
     "address": "Carrer Afores 2, 25591 Peramea (Baix Pallars), Lleida, España"
+  },
+  "offer": {
+    "enabled": false,
+    "code": "CYBER50",
+    "pct": 50,
+    "months": 3,
+    "until": "2026-12-06T23:59:59+01:00",
+    "name": "Cyber Week"
   }
 }
