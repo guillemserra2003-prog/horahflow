@@ -4,6 +4,7 @@
 //  · aviso de los cobros que llegan en los próximos días (según «Avisar X días antes»)
 //  · alerta de fugas nuevas: cobros duplicados, subidas de precio y pruebas que pasan a pago
 //  · el día 1 de cada mes, resumen del mes
+//  · latido del reenvío: recibo de prueba si una dirección lleva días sin recibir nada, y aviso si no vuelve
 // Protegida con la clave CRON_KEY (private.config). Secretos: RESEND_API_KEY.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -165,6 +166,55 @@ ${table(row("Suscripciones y cobros fijos", `${r.subsShare} % del mes ${pill(r.d
   return { ...out, sent: (fresh.length ? 1 : 0) + (digest ? 1 : 0) };
 }
 
+// ---------- Latido del reenvío ----------
+// Si una dirección lleva días sin recibir nada, mandamos un «recibo de prueba» al correo de origen.
+// Si al día siguiente no ha vuelto (inbound marca test_ok_at), avisamos al usuario de que su reenvío no funciona.
+async function sendTest(apiKey: string, addr: { id: string; source_email: string }) {
+  const nonce = [...crypto.getRandomValues(new Uint8Array(9))].map((b) => b.toString(36).padStart(2, "0")).join("").slice(0, 14);
+  await db.from("inbound_addresses").update({ test_nonce: nonce, test_sent_at: new Date().toISOString() }).eq("id", addr.id);
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", "Idempotency-Key": `fwdtest-${addr.id}-${nonce}` },
+    body: JSON.stringify({ from: FROM, to: [addr.source_email], subject: `Recibo de prueba de HorahFlow [HF-TEST:${nonce}]`,
+      html: `<div style="font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;max-width:520px;color:#16151F;line-height:1.5"><p><b>Recibo de prueba de HorahFlow</b></p><p>Es una comprobación automática de que tu correo reenvía bien tus recibos a HorahFlow. No tienes que hacer nada y puedes borrar este correo.</p></div>`,
+      text: "Recibo de prueba de HorahFlow. Es una comprobación automática de que tu correo reenvía bien tus recibos. No tienes que hacer nada." }),
+  });
+  if (!r.ok) throw new Error("Resend " + r.status);
+}
+// deno-lint-ignore no-explicit-any
+async function heartbeat(apiKey: string, now: Date, dry: boolean, only?: string, forceTest = false) {
+  let q = db.from("inbound_addresses").select("id,user_id,token,source_email,last_seen_at,confirmed_at,test_sent_at,test_ok_at,test_alerted_at").not("source_email", "is", null).not("confirmed_at", "is", null);
+  if (only) q = q.eq("user_id", only);
+  const { data: addrs } = await q.limit(5000);
+  const out: Record<string, string> = {};
+  for (const a of addrs || []) {
+    try {
+      const t = now.getTime(), sent = a.test_sent_at ? new Date(a.test_sent_at).getTime() : 0;
+      const pending = sent && (!a.test_ok_at || new Date(a.test_ok_at).getTime() < sent);
+      const seen = new Date(a.last_seen_at || a.confirmed_at).getTime();
+      if (pending && t - sent > 3 * 3600000) {
+        if (a.test_alerted_at) { out[a.id] = "roto (ya avisado)"; continue; }
+        out[a.id] = "roto: aviso";
+        if (dry) continue;
+        const { data: p } = await db.from("profiles").select("email,name").eq("id", a.user_id).maybeSingle();
+        if (!p?.email) continue;
+        const nm = esc((p.name || "").split(" ")[0] || "");
+        const inner = `<p style="margin:0 0 12px;font-size:15px;line-height:1.5">Ayer mandamos un <b>recibo de prueba</b> a <b>${esc(a.source_email)}</b> y no nos ha llegado de vuelta. Eso significa que tus recibos nuevos tampoco están llegando, y HorahFlow no puede ver tus gastos al día.</p>
+<p style="margin:0 0 6px;font-size:15px;font-weight:700">Cómo arreglarlo en Gmail (2 minutos):</p>
+<ol style="margin:0 0 12px;padding-left:20px;font-size:15px;line-height:1.6"><li>Abre Gmail en el ordenador › <b>Ajustes</b> › <b>Ver todos los ajustes</b>.</li><li>En <b>Reenvío y correo POP/IMAP</b>, comprueba que la dirección <b>${esc(a.token)}@recibos.horahflow.com</b> sigue ahí.</li><li>En <b>Filtros y direcciones bloqueadas</b>, comprueba que hay un filtro que reenvía a esa dirección. Si no está, créalo de nuevo desde HorahFlow › Correos.</li></ol>
+<p style="margin:0;font-size:15px;line-height:1.5">Mientras tanto, puedes reenviar a mano cualquier recibo a <b>${esc(a.token)}@recibos.horahflow.com</b>.</p>`;
+        await send(apiKey, p.email, "Tus recibos no nos están llegando", layout("Tu reenvío de recibos no funciona", `${nm ? nm + ", t" : "T"}e escribimos porque es importante: sin el reenvío, tus gastos no se actualizan.`, inner),
+          `Tu reenvío de recibos no funciona.\nAyer mandamos un recibo de prueba a ${a.source_email} y no ha vuelto. Revisa en Gmail › Ajustes › Reenvío y Filtros que siga el reenvío a ${a.token}@recibos.horahflow.com.\n${SITE}/#app-correos`, `hf-fwdbroken-${a.id}-${sent}`);
+        await db.from("inbound_addresses").update({ test_alerted_at: now.toISOString() }).eq("id", a.id);
+      } else if ((forceTest && only && !dry) || (!pending && t - seen >= 5 * DAY && t - sent >= 5 * DAY)) {
+        out[a.id] = "sin actividad: prueba";
+        if (!dry) await sendTest(apiKey, a);
+      } else out[a.id] = pending ? "prueba en curso" : "ok";
+    } catch (e) { console.error("latido", a.id, e); out[a.id] = "error"; }
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   const key = await secret("CRON_KEY");
   if (!key || req.headers.get("x-cron-key") !== key) return json({ error: "no autorizado" }, 401);
@@ -184,10 +234,11 @@ Deno.serve(async (req) => {
     try { report[p.id] = await processUser(E, apiKey, p, now, { dry: !!opts.dry, force: !!opts.force }); }
     catch (e) { console.error(p.id, e); report[p.id] = { error: String((e as Error).message || e) }; }
   }
+  const fwd = await heartbeat(apiKey, now, !!opts.dry, opts.user, !!opts.forceTest);
   // Limpieza: recibos sin importar de más de 60 días y registros de avisos de más de 400 días
   if (!opts.user) {
     await db.from("inbound_emails").delete().lt("created_at", new Date(Date.now() - 60 * DAY).toISOString());
     await db.from("alert_log").delete().lt("sent_at", new Date(Date.now() - 400 * DAY).toISOString());
   }
-  return json({ ok: true, users: (users || []).length, report });
+  return json({ ok: true, users: (users || []).length, report, fwd });
 });

@@ -398,6 +398,21 @@ const Inbound = {
     await this.load();
   },
   /** Las N direcciones más antiguas son las que funcionan con el plan actual (igual que en el servidor) */
+  /** Manda un «recibo de prueba» al correo de origen para comprobar que el reenvío funciona */
+  async test(id) {
+    const sb = await getSupabase();
+    const { data, error } = await sb.functions.invoke('fwdtest', { body: { address_id: id } });
+    if (error) { let m = 'No hemos podido mandar la prueba.'; try { m = (await error.context.json()).error || m; } catch {} throw new Error(m); }
+    await this.load();
+    return data;
+  },
+  /** 'ok' | 'running' | 'broken' | null: resultado de la última prueba del reenvío */
+  testState(a) {
+    if (!a || !a.test_sent_at) return null;
+    const sent = new Date(a.test_sent_at).getTime();
+    if (a.test_ok_at && new Date(a.test_ok_at).getTime() >= sent) return 'ok';
+    return Date.now() - sent > 15 * 60000 ? 'broken' : 'running';
+  },
   async confirm(id) {
     const sb = await getSupabase();
     const { error } = await sb.rpc('confirm_inbound_address', { p_id: id });

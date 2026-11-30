@@ -71,6 +71,15 @@ Deno.serve(async (req) => {
   const subject = String(mail.subject || "");
   const text = mail.text ? String(mail.text) : E.htmlToText(String(mail.html || ""));
   const receivedAt = mail.created_at ? new Date(mail.created_at) : new Date();
+  // Recibo de prueba que manda HorahFlow para comprobar que el reenvío funciona: si vuelve, el reenvío está bien
+  const tm = subject.match(/\[HF-TEST:([a-z0-9]{8,40})\]/i);
+  if (tm && /@horahflow\.com\b/i.test(from)) {
+    const nowIso = new Date().toISOString();
+    for (const token of tokens) {
+      await db.from("inbound_addresses").update({ test_ok_at: nowIso, last_seen_at: nowIso, test_alerted_at: null }).eq("token", token).eq("test_nonce", tm[1].toLowerCase());
+    }
+    return json({ ok: true, test: true });
+  }
   if (/@horahflow\.com\b/i.test(from)) return json({ ignored: "bucle" });
 
   // Lista de adjuntos con enlace de descarga (se pide una sola vez por correo)

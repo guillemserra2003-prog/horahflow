@@ -7,6 +7,13 @@ const TABS = [
 ];
 let calMonth = null, repMonth = null, subFilter = { q: '', cat: '', status: 'activa' }, txFilter = { q: '', cat: '', kind: '' }, chatLog = [];
 
+/** Aviso arriba si el reenvío de alguna dirección está roto: sin él, los gastos no se actualizan */
+function fwdBanner(view) {
+  if (view === 'app-correos' || !Inbound.loaded || Auth.user.demo) return '';
+  const bad = Inbound.addresses.filter(a => Inbound.active(a) && Inbound.testState(a) === 'broken');
+  if (!bad.length) return '';
+  return `<a href="#app-correos" class="fwd-banner">${I.alert}<span><b>Tus recibos no nos están llegando.</b> El reenvío de ${esc(bad.map(a => a.source_email).join(', '))} no funciona, así que puede faltar algún gasto. Arréglalo en 2 minutos →</span></a>`;
+}
 function appShell(active, content) {
   const a = Data.analysis, u = Auth.user, plan = Auth.plan();
   const leakCount = a.leaks.filter(l => l.sev >= 2).length;
@@ -22,7 +29,7 @@ function appShell(active, content) {
           <button title="Salir" aria-label="Salir" id="logout" style="margin-left:auto;color:var(--faint)">${I.out}</button></div>
       </div>
     </aside>
-    <main class="main">${content}</main>
+    <main class="main">${fwdBanner(active)}${content}</main>
     <nav class="mobile-tabs">${TABS.filter(t => t[0] !== 'app-gastos' && t[0] !== 'app-mes').map(([h, l, i]) => `<a href="#${h}" class="${h === active ? 'on' : ''}">${i}<span>${l}</span></a>`).join('')}</nav>
   </div>`;
 }
@@ -534,8 +541,13 @@ function addressRow(a) {
   const pill = `<span class="conn ${ST[0]}" title="${esc(ST[2])}"><i></i><b>${esc(who)}</b><span>· ${ST[1]}</span></span>`;
   const verify = st === 'pending' && Inbound.active(a) && guideTarget(Inbound.addresses) !== a ? `<div class="g-alert" style="margin-top:10px"><b>Google te pide confirmar el reenvío a esta dirección.</b> Pulsa el botón, luego «Confirmar» en la página de Google, y vuelve aquí.
     <div class="g-btns" style="margin-top:8px">${a.verify_link ? `<a class="btn btn-green btn-sm" href="${esc(a.verify_link)}" target="_blank" rel="noopener">Confirmar en Google ${EXT}</a>` : ''}${a.verify_code ? `<button class="btn btn-ghost btn-sm" data-copy="${esc(a.verify_code)}">Copiar código ${esc(a.verify_code)}</button>` : ''}<button class="btn btn-ghost btn-sm" data-verifydone="${a.id}">Ya lo he confirmado</button></div></div>` : '';
+  const ts = Inbound.testState(a), canTest = (st === 'connected' || st === 'idle') && a.source_email;
+  const test = !canTest ? '' : ts === 'broken' ? `<div class="g-alert bad" style="margin-top:10px"><b>El reenvío no funciona.</b> Te mandamos un recibo de prueba a ${esc(a.source_email)} el ${fmtDate(a.test_sent_at)} y no ha vuelto, así que tus recibos nuevos no nos llegan.
+      <ol style="margin:8px 0 0 18px;line-height:1.6"><li>En Gmail (ordenador): <b>Ajustes › Ver todos los ajustes › Reenvío y correo POP/IMAP</b>: comprueba que <b>${esc(email)}</b> sigue ahí.</li><li>En <b>Filtros y direcciones bloqueadas</b>: comprueba que hay un filtro que reenvía a esa dirección. Si no, créalo otra vez (paso 2 de abajo).</li><li>Vuelve aquí y pulsa <b>Probar otra vez</b>.</li></ol>
+      <div class="g-btns" style="margin-top:8px"><a class="btn btn-ghost btn-sm" href="${gmailU(a)}#settings/filters" target="_blank" rel="noopener">Abrir filtros de Gmail ${EXT}</a><button class="btn btn-dark btn-sm" data-fwdtest="${a.id}">Probar otra vez</button></div></div>`
+    : `<div class="fwd-test">${ts === 'ok' ? `<span class="chip green">${I.check} Reenvío comprobado el ${fmtDate(a.test_ok_at)}</span>` : ts === 'running' ? '<span class="chip amber"><span class="spin"></span> Comprobando el reenvío…</span>' : '<span class="hint" style="font-size:13px">¿Te falta algún gasto? Comprueba que el reenvío funciona.</span>'}${ts === 'running' ? '' : `<button class="link" data-fwdtest="${a.id}" style="font-size:13px">Probar el reenvío</button>`}</div>`;
   return `<div class="addr${st === 'paused' ? ' off' : ''}"><div class="conn-row">${pill}<small class="conn-note">${esc(ST[2])}</small></div><div class="addr-top"><div class="addr-main"><b>${esc(a.label)}</b><div class="copyline"><code>${esc(email)}</code><button class="btn btn-dark btn-sm" data-copy="${esc(email)}">${I.copy} Copiar</button></div></div>
-    <div class="addr-side"><div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-rename="${a.id}">Renombrar</button><button class="btn btn-ghost btn-sm" data-deladdr="${a.id}" aria-label="Eliminar dirección">${I.x}</button></div></div></div>${verify}</div>`;
+    <div class="addr-side"><div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-rename="${a.id}">Renombrar</button><button class="btn btn-ghost btn-sm" data-deladdr="${a.id}" aria-label="Eliminar dirección">${I.x}</button></div></div></div>${verify}${test}</div>`;
 }
 /** La guía se muestra para la dirección a la que le falte algún paso: primero las no conectadas, luego la más nueva sin filtro. */
 function guideTarget(addrs) {
@@ -754,6 +766,18 @@ function bindAppView(view) {
   $('#load-demo')?.addEventListener('click', async () => { await Data.addEmails({ type: 'demo', label: 'Bandeja de ejemplo', account: 'demo@horahflow.com' }, E.demoInbox()); toast('Datos de ejemplo cargados'); location.hash = 'app'; route(); });
   $$('[data-sub]').forEach(r => r.addEventListener('click', e => { if (e.target.closest('.seg')) return; subModal(r.dataset.sub); }));
   $$('[data-manual-new]').forEach(b => b.addEventListener('click', () => manualModal()));
+  $$('[data-fwdtest]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try {
+      const r = await Inbound.test(b.dataset.fwdtest);
+      toast(`Te hemos mandado un recibo de prueba a ${r.to}. Si vuelve, lo verás aquí en un minuto.`, 5000); route();
+      let n = 0; const iv = setInterval(async () => {
+        n++; await Inbound.load().catch(() => {});
+        const a = Inbound.addresses.find(x => x.id === b.dataset.fwdtest), st = Inbound.testState(a);
+        if (st !== 'running' || n > 18) { clearInterval(iv); if (st === 'ok') toast('¡El reenvío funciona! Tus recibos llegan bien.', 4000); if (/^#app/.test(location.hash) && !document.querySelector('.modal-bg')) route(); }
+      }, 10000);
+    } catch (e) { b.disabled = false; toast(e.message, 5000); }
+  }));
   $('#locked-clear')?.addEventListener('click', () => { Data.state.prefs.pdfLocked = []; Data.save('prefs'); route(); });
   $$('[data-usage]').forEach(seg => seg.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; e.stopPropagation();

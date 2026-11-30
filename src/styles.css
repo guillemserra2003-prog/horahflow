@@ -688,3 +688,7 @@ textarea.input{height:auto;min-height:150px;padding:12px 14px;resize:vertical;fo
 .mrep-cat{grid-template-columns:150px 1fr 82px 64px}.mrep-cat .amt small{display:block;color:var(--faint);font-size:11px;font-weight:600}.mrep-cat .chip{justify-self:end}
 @media(max-width:820px){.mrep-hero{grid-template-columns:1fr;gap:18px}.mrep-teaser{grid-template-columns:1fr}.mrep-total{font-size:36px}.mrep-cat{grid-template-columns:110px 1fr 74px 58px;gap:8px}}
 @media(max-width:520px){.mrep-cat{grid-template-columns:1fr auto 58px}.mrep-cat .track{display:none}.mrep-cat .name{white-space:normal}}
+.fwd-test{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}.fwd-test .chip svg{width:13px;height:13px}
+.g-alert.bad{background:var(--red-soft,#FCE9E6);border-color:transparent;color:#5c1d14}
+.fwd-banner{display:flex;gap:12px;align-items:flex-start;background:var(--red-soft,#FCE9E6);color:#7a2618;border-radius:14px;padding:14px 18px;margin-bottom:18px;text-decoration:none;font-size:14.5px;line-height:1.45}
+.fwd-banner svg{flex:none;width:20px;height:20px;margin-top:1px}
