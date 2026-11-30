@@ -668,3 +668,4 @@ textarea.input{height:auto;min-height:150px;padding:12px 14px;resize:vertical;fo
 @media (max-width:560px){.mcalc{padding:18px}.mcalc-res b{font-size:22px}.mcalc-act .btn{width:100%;justify-content:center}}
 .mcalc-tip code{white-space:nowrap}
 @media (max-width:560px){.mcalc-chips{gap:6px}.mcalc-chips button{padding:7px 10px;font-size:13.5px}.mcalc-chips button i{font-size:12px}}
+.mn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.mn-grid .lbl .hint{font-weight:500}@media(max-width:520px){.mn-grid{grid-template-columns:1fr}}

@@ -474,17 +474,26 @@
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     for (const m of (prefs.manual || [])) {
       const anchor = new Date(m && m.date);
-      if (!m || !(m.amount > 0) || !CYCLE[m.cycle] || isNaN(anchor)) continue;
+      // Importe opcional: sin importe (null) sigue siendo un recordatorio; un 0 explícito no es válido
+      const noAmount = m && (m.amount === null || m.amount === undefined || m.amount === '');
+      if (!m || !(noAmount || m.amount > 0) || !CYCLE[m.cycle] || isNaN(anchor)) continue;
       const key = 'manual-' + m.id;
       if (prefs.ignored && prefs.ignored[key]) continue;
+      const end = m.end ? new Date(m.end) : null;
+      const endDay = end && !isNaN(end) ? new Date(end.getFullYear(), end.getMonth(), end.getDate(), 23, 59, 59) : null;
       let next = anchor, last = null, k = 0;
       while (next < today && k < 1000) { last = next; next = addCycle(anchor, m.cycle, ++k); }
-      const cat = CATS[m.cat] ? m.cat : 'otros', amount = round2(m.amount);
+      const cat = CATS[m.cat] ? m.cat : 'otros', amount = noAmount ? 0 : round2(m.amount);
+      // Pagos que quedan hasta la fecha final (incluido el próximo)
+      let left = null;
+      if (endDay) { left = 0; let d = next, j = k; while (d <= endDay && left < 1000) { left++; d = addCycle(anchor, m.cycle, ++j); } }
+      const finished = endDay && next > endDay;
       subs.push({
-        key, merchant: String(m.name || 'Cobro').slice(0, 40), svc: null, cat, cycle: m.cycle, amount, variable: false, currency: 'EUR', original: amount,
+        key, merchant: String(m.name || CATS[cat].label || 'Cobro').slice(0, 40), svc: null, cat, cycle: m.cycle, amount, variable: false, currency: 'EUR', original: amount,
         monthly: round2(amount * CYCLE[m.cycle].perMonth), first: anchor, last: last || anchor, next, count: 0, totalPaid: 0,
-        priceUp: null, trial: false, status: cancelled[key] ? 'cancelada' : 'activa', usage: usage[key] || null, history: [],
-        debt: cat === 'deudas', cancel: '', alts: [], account: '', manual: m.id
+        priceUp: null, trial: false, status: cancelled[key] ? 'cancelada' : (finished ? 'terminada' : 'activa'), usage: usage[key] || null, history: [],
+        debt: cat === 'deudas', cancel: '', alts: [], account: '', manual: m.id,
+        noAmount, end: endDay, left, leftTotal: left !== null && !noAmount ? round2(left * amount) : null, note: m.note ? String(m.note).slice(0, 140) : ''
       });
     }
 
@@ -736,5 +745,5 @@
     return E.filter(e => new Date(e.date) <= now);
   }
 
-  global.HFEngine = { analyze, toCharge, statementAmount, maybeReceipt, parseEml, parseMbox, parsePasted, htmlToText, demoInbox, extractAmount, CATS, CYCLE, CATALOG, fmt, fmtDate };
+  global.HFEngine = { analyze, toCharge, statementAmount, maybeReceipt, parseEml, parseMbox, parsePasted, htmlToText, demoInbox, extractAmount, CATS, CYCLE, CATALOG, fmt, fmtDate, addCycle };
 })(typeof window !== 'undefined' ? window : globalThis);

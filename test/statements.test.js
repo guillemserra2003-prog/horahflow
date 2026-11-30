@@ -45,3 +45,17 @@ test('el mismo correo reenviado otra vez no se cuenta dos veces ni sale como cob
   const b = E.analyze([mk('a:1', '2026-09-05T10:00:00Z'), mk('a:2', '2026-10-05T10:00:00Z'), mk('a:3', '2026-10-05T18:40:00Z')], {}, new Date('2026-11-15'));
   assert.ok(b.leaks.some(l => l.type === 'duplicado'));
 });
+
+test('cobros a mano: importe opcional, fecha final y pagos que quedan', () => {
+  const now = new Date('2026-11-30T09:00:00');
+  const a = E.analyze([], { manual: [
+    { id: 'coche', name: 'Préstamo coche', amount: 200, cycle: 'monthly', date: '2026-12-05T12:00:00', end: '2027-02-05T12:00:00', cat: 'deudas', note: 'Seat' },
+    { id: 'itv', name: 'ITV', amount: null, cycle: 'yearly', date: '2027-03-01T12:00:00' },
+    { id: 'fin', name: 'Ya pagado', amount: 50, cycle: 'monthly', date: '2026-01-10T12:00:00', end: '2026-06-10T12:00:00' }
+  ] }, now);
+  const s = Object.fromEntries(a.subs.map(x => [x.key, x]));
+  assert.equal(s['manual-coche'].left, 3); assert.equal(s['manual-coche'].leftTotal, 600); assert.equal(s['manual-coche'].note, 'Seat');
+  assert.equal(s['manual-itv'].noAmount, true); assert.equal(s['manual-itv'].amount, 0); assert.equal(s['manual-itv'].status, 'activa');
+  assert.equal(s['manual-fin'].status, 'terminada');
+  assert.equal(a.totals.monthlyRec, 200);
+});

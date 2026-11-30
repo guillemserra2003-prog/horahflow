@@ -86,8 +86,8 @@ async function processUser(E: any, apiKey: string, p: any, now: Date, opts: { dr
       if (d < 0 || d > alertDays) continue;
       const when = d === 0 ? "hoy" : d === 1 ? "mañana" : `el ${fmtDay(new Date(s.next))}`;
       items.push({ key: `cobro|${s.key}|${new Date(s.next).toISOString().slice(0, 10)}`, kind: "cobro", name: s.merchant,
-        html: row(esc(s.merchant), `Se cobra ${esc(when)}${s.variable ? " (importe aproximado)" : ""}`, esc(E.fmt(s.amount))),
-        text: `· ${s.merchant}: ${E.fmt(s.amount)}, se cobra ${when}` });
+        html: row(esc(s.merchant), `Se cobra ${esc(when)}${s.variable ? " (importe aproximado)" : ""}${s.note ? " · " + esc(s.note) : ""}${s.left ? ` · ${s.left === 1 ? "último pago" : `quedan ${s.left} pagos`}` : ""}`, s.noAmount ? "" : esc(E.fmt(s.amount))),
+        text: `· ${s.merchant}: ${s.noAmount ? "" : E.fmt(s.amount) + ", "}se cobra ${when}${s.note ? " (" + s.note + ")" : ""}` });
     }
     // deno-lint-ignore no-explicit-any
     for (const l of a.leaks.filter((l: any) => ["duplicado", "subida", "prueba"].includes(l.type)).slice(0, 6)) {

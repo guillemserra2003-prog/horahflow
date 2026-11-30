@@ -191,7 +191,7 @@ function upcomingRow(s) {
   const days = Math.ceil((s.next - new Date()) / 864e5);
   const when = days <= 0 ? 'Hoy' : days === 1 ? 'Mañana' : `En ${days} días`;
   return `<tr class="clickable" data-sub="${esc(s.key)}"><td><div class="svc">${logoSq(s.merchant)}<div>${esc(s.merchant)}<small>${E.CATS[s.cat].label}</small></div></div></td>
-    <td class="hide-m">${fmtDate(s.next)}</td><td><span class="chip ${days <= Data.state.prefs.alertDays ? 'amber' : ''}">${when}</span></td><td class="right"><b class="num">${fmt(s.amount)}</b></td></tr>`;
+    <td class="hide-m">${fmtDate(s.next)}</td><td><span class="chip ${days <= Data.state.prefs.alertDays ? 'amber' : ''}">${when}</span></td><td class="right"><b class="num">${amt(s)}</b></td></tr>`;
 }
 function ringHTML(score) {
   const r = 52, c = 2 * Math.PI * r, col = score >= 75 ? '#2F8F5B' : score >= 50 ? '#B7791F' : '#C2412D';
@@ -238,19 +238,19 @@ function subsHTML(a) {
   return topbar('Suscripciones', `${a.active.length} activas · ${fmt(a.totals.monthlyRec)} al mes · ${fmt0(a.totals.yearlyRec)} al año`) + `
   <div class="tools"><input class="input" id="sf-q" placeholder="Buscar servicio…" value="${esc(f.q)}">
     <select class="input" id="sf-cat"><option value="">Todas las categorías</option>${cats.map(c => `<option value="${c}" ${f.cat === c ? 'selected' : ''}>${E.CATS[c].label}</option>`).join('')}</select>
-    <select class="input" id="sf-status">${[['activa', 'Activas'], ['inactiva', 'Sin cobros recientes'], ['cancelada', 'Canceladas'], ['', 'Todas']].map(([v, l]) => `<option value="${v}" ${f.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <select class="input" id="sf-status">${[['activa', 'Activas'], ['inactiva', 'Sin cobros recientes'], ['cancelada', 'Canceladas'], ['terminada', 'Terminadas'], ['', 'Todas']].map(([v, l]) => `<option value="${v}" ${f.status === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
   </div>
   <div class="card" style="padding:12px 10px">
   ${rows.length ? `<table class="table"><thead><tr><th>Servicio</th><th class="hide-m">Frecuencia</th><th class="hide-m">Próximo cobro</th><th class="right">Importe</th><th class="hide-m">¿Lo usas?</th></tr></thead><tbody>
   ${rows.map(s => `<tr class="clickable" data-sub="${esc(s.key)}">
     <td><div class="svc">${logoSq(s.merchant)}<div>${esc(s.merchant)} ${s.priceUp ? `<span class="chip amber" style="padding:1px 7px;font-size:11px">↑ precio</span>` : ''}${s.trial ? ` <span class="chip amber" style="padding:1px 7px;font-size:11px">era prueba</span>` : ''}${s.manual ? ` <span class="chip" style="padding:1px 7px;font-size:11px">a mano</span>` : ''}<small>${E.CATS[s.cat].label}${s.account ? ' · ' + esc(s.account) : ''}</small></div></div></td>
     <td class="hide-m">${E.CYCLE[s.cycle].label}${s.variable ? ' <span class="hint">· variable</span>' : ''}</td>
-    <td class="hide-m">${s.status === 'activa' ? fmtDate(s.next) : `<span class="chip">${s.status === 'cancelada' ? 'Cancelada' : 'Último: ' + fmtDate(s.last)}</span>`}</td>
-    <td class="right"><b class="num">${fmt(s.amount)}</b>${s.cycle !== 'monthly' ? `<div class="hint num">${fmt(s.monthly)}/mes</div>` : ''}</td>
+    <td class="hide-m">${s.status === 'activa' ? fmtDate(s.next) : `<span class="chip">${s.status === 'cancelada' ? 'Cancelada' : s.status === 'terminada' ? 'Pagado del todo' : 'Último: ' + fmtDate(s.last)}</span>`}</td>
+    <td class="right"><b class="num">${amt(s)}</b>${s.cycle !== 'monthly' && !s.noAmount ? `<div class="hint num">${fmt(s.monthly)}/mes</div>` : ''}</td>
     <td class="hide-m"><div class="seg" data-usage="${esc(s.key)}">${[['si', 'Sí'], ['aveces', 'A veces'], ['no', 'No']].map(([v, l]) => `<button class="${s.usage === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}</div></td>
   </tr>`).join('')}</tbody></table>` : '<p class="hint" style="padding:20px">No hay suscripciones con estos filtros.</p>'}
   </div>
-  <div class="manual-cta"><div><b>¿Falta algún cobro?</b><span class="hint">Préstamos, alquiler o seguros que no mandan el importe por correo.</span></div><button class="btn btn-dark btn-sm" data-manual-new>+ Añadir un cobro a mano</button></div>
+  <div class="manual-cta"><div><b>¿Pagas algo que no te llega por correo?</b><span class="hint">El coche, un préstamo, el alquiler o el seguro: añádelo y te avisamos antes de cada pago.</span></div><button class="btn btn-dark btn-sm" data-manual-new>+ Añadir un cobro</button></div>
   <p class="hint" style="margin-top:12px">Marca «No» en lo que no usas y lo sumaremos a tu ahorro. Pulsa una fila para ver el historial, alternativas y cómo darte de baja.</p>`;
 }
 
@@ -259,11 +259,12 @@ function subModal(key) {
   const P = Data.state.prefs;
   modal(`<div style="display:flex;gap:14px;align-items:center;margin-bottom:18px">${logoSq(s.merchant, 48)}<div><h2 style="margin:0">${esc(s.merchant)}</h2><span class="hint">${E.CATS[s.cat].label} · ${E.CYCLE[s.cycle].label}</span></div></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px">
-      <div class="card" style="padding:12px"><div class="hint" style="font-size:12px;font-weight:700">Cuota</div><b class="num">${fmt(s.amount)}</b></div>
+      <div class="card" style="padding:12px"><div class="hint" style="font-size:12px;font-weight:700">Cuota</div><b class="num">${amt(s)}</b></div>
       <div class="card" style="padding:12px"><div class="hint" style="font-size:12px;font-weight:700">Al año</div><b class="num">${fmt(s.monthly * 12)}</b></div>
       ${s.manual ? `<div class="card" style="padding:12px"><div class="hint" style="font-size:12px;font-weight:700">Próximo cobro</div><b class="num">${s.status === 'activa' ? fmtDate(s.next) : '—'}</b></div>` : `<div class="card" style="padding:12px"><div class="hint" style="font-size:12px;font-weight:700">Pagado</div><b class="num">${fmt(s.totalPaid)}</b></div>`}
     </div>
     ${s.priceUp ? `<div class="leak" style="padding:0 0 14px">${''}<span class="dot amber">${I.up}</span><div class="txt"><b>Subida de precio</b><p>De ${fmt(s.priceUp.from)} a ${fmt(s.priceUp.to)} desde el ${fmtDate(s.priceUp.date)}.</p></div></div>` : ''}
+    ${s.manual && (s.note || s.end) ? `<div class="card" style="padding:12px;margin-bottom:12px">${s.note ? `<div style="margin-bottom:${s.end ? 6 : 0}px"><span class="hint" style="font-size:12px;font-weight:700">Motivo</span><br>${esc(s.note)}</div>` : ''}${s.end ? `<div><span class="hint" style="font-size:12px;font-weight:700">Último pago</span><br>${fmtLong(s.end)}${s.status === 'terminada' ? ' · <b>ya está pagado</b>' : s.left ? ` · te ${s.left === 1 ? 'queda 1 pago' : `quedan ${s.left} pagos`}${s.leftTotal ? ` (${fmt(s.leftTotal)})` : ''}` : ''}</div>` : ''}</div>` : ''}
     ${s.manual ? `<p class="hint" style="margin:0 0 6px">Cobro añadido a mano. No viene de tus recibos, así que no tiene historial: si cambia el importe o la fecha, edítalo.</p>` : `<h4 style="margin-bottom:8px">Historial de cobros</h4>
     <div style="max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:18px">
       ${[...s.history].reverse().map(c => `<div style="display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px"><span>${new Date(c.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}</span><b class="num">${fmt(c.amount)}${c.currency !== 'EUR' ? ` <span class="hint">(${c.original} ${c.currency})</span>` : ''}</b></div>`).join('')}
@@ -295,7 +296,7 @@ function calendarHTML(a) {
     for (const c of s.history) push(c.date, { name: s.merchant, amount: c.amount, past: true });
     if (s.status !== 'activa') continue;
     let d = new Date(s.next), k = 0;
-    while (d.getFullYear() * 12 + d.getMonth() <= y * 12 + m && k < 60) { if (d > now) push(d, { name: s.merchant, amount: s.amount, past: false }); d = addCyc(d, s.cycle); k++; }
+    while (d.getFullYear() * 12 + d.getMonth() <= y * 12 + m && k < 60 && !(s.end && d > s.end)) { if (d > now) push(d, { name: s.merchant, amount: s.amount, noAmount: s.noAmount, past: false }); d = addCyc(d, s.cycle); k++; }
   }
   // Compras y pagos puntuales (un pedido de Glovo, una entrada…): salen en su día, en gris
   for (const c of a.oneoffs) push(c.date, { name: c.merchant, amount: c.amount, past: true, one: true });
@@ -308,7 +309,7 @@ function calendarHTML(a) {
     const ev = (events[d] || []).sort((x, y) => (x.one ? 1 : 0) - (y.one ? 1 : 0) || y.amount - x.amount); const tot = ev.reduce((x, e) => x + e.amount, 0);
     monthTotal += ev.filter(e => !e.one).reduce((x, e) => x + e.amount, 0); monthOne += ev.filter(e => e.one).reduce((x, e) => x + e.amount, 0);
     const today = d === now.getDate() && m === now.getMonth() && y === now.getFullYear();
-    cells.push(`<div class="d ${today ? 'today' : ''}"><span class="dn">${d}</span>${ev.slice(0, 3).map(e => `<div class="ev ${e.one ? 'one' : e.amount >= 40 ? 'big' : ''}" style="${e.past && !e.one ? 'opacity:.55' : ''}" title="${esc(e.name)} · ${fmt(e.amount)} · ${e.one ? 'pago único' : 'suscripción'}"><span>${esc(e.name)}</span><b class="num">${Math.round(e.amount)}€</b></div>`).join('')}${ev.length > 3 ? `<span class="hint" style="font-size:11px">+${ev.length - 3} más</span>` : ''}${tot ? `<span class="tot num">${fmt(tot)}</span>` : ''}</div>`);
+    cells.push(`<div class="d ${today ? 'today' : ''}"><span class="dn">${d}</span>${ev.slice(0, 3).map(e => `<div class="ev ${e.one ? 'one' : e.amount >= 40 ? 'big' : ''}" style="${e.past && !e.one ? 'opacity:.55' : ''}" title="${esc(e.name)} · ${e.noAmount ? 'sin importe' : fmt(e.amount)} · ${e.one ? 'pago único' : 'suscripción'}"><span>${esc(e.name)}</span><b class="num">${e.noAmount ? '·' : Math.round(e.amount) + '€'}</b></div>`).join('')}${ev.length > 3 ? `<span class="hint" style="font-size:11px">+${ev.length - 3} más</span>` : ''}${tot ? `<span class="tot num">${fmt(tot)}</span>` : ''}</div>`);
   }
   while (cells.length % 7) cells.push(`<div class="d out"></div>`);
   const lbl = calMonth.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }), label = lbl.charAt(0).toUpperCase() + lbl.slice(1);
@@ -540,6 +541,8 @@ function askPdfPassword(name, attempt) {
 }
 
 /* ---------- Cobros añadidos a mano ---------- */
+const fmtLong = d => new Date(d).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+const amt = s => s.noAmount ? '<span class="hint">sin importe</span>' : fmt(s.amount);
 const MANUAL_CYCLES = [['monthly', 'Cada mes'], ['quarterly', 'Cada 3 meses'], ['yearly', 'Cada año'], ['weekly', 'Cada semana'], ['bimonthly', 'Cada 2 meses']];
 function manualModal(id) {
   if (Auth.user.demo) { toast('Crea tu cuenta para añadir tus propios cobros'); return; }
@@ -547,28 +550,55 @@ function manualModal(id) {
   const m = P.manual.find(x => x.id === id) || { cycle: 'monthly', cat: 'deudas' };
   const today = new Date(), iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   const cats = Object.entries(E.CATS).filter(([k]) => k !== 'otros').concat([['otros', E.CATS.otros]]);
-  modal(`<h2>${m.id ? 'Editar cobro' : 'Añadir un cobro a mano'}</h2>
-    <p class="hint" style="margin:6px 0 16px">Para lo que no te llega por correo con importe: un préstamo, el alquiler, el seguro, el gimnasio… Lo sumamos a tus gastos fijos y te avisamos antes de cada cobro.</p>
-    <label class="lbl" for="mn-name">Nombre</label><input class="input" id="mn-name" maxlength="40" placeholder="Ej.: Préstamo coche, Cofidis, Alquiler" value="${esc(m.name || '')}">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
-      <div><label class="lbl" for="mn-amt">Importe (€)</label><input class="input" id="mn-amt" inputmode="decimal" placeholder="111,00" value="${m.amount ? String(m.amount.toFixed(2)).replace('.', ',') : ''}"></div>
+  const nextOf = () => { const r = E.analyze([], { manual: [Object.assign({}, m, { amount: m.amount ?? null })] }).subs[0]; return r ? r.next : new Date(m.date); };
+  const pro = Auth.plan().alerts;
+  modal(`<h2>${m.id ? 'Editar cobro' : 'Añadir un cobro'}</h2>
+    <p class="hint" style="margin:6px 0 16px">El coche, un préstamo, el alquiler, el seguro, el colegio… Lo que pagas cada cierto tiempo y no te llega por correo. Solo hace falta lo que sepas: todo es opcional.</p>
+    <label class="lbl" for="mn-name">Nombre</label><input class="input" id="mn-name" maxlength="40" placeholder="Ej.: Préstamo coche, Alquiler, Seguro moto" value="${esc(m.name || '')}">
+    <div class="mn-grid">
+      <div><label class="lbl" for="mn-amt">Importe (€)</label><input class="input" id="mn-amt" inputmode="decimal" placeholder="Ej.: 210,50" value="${m.amount ? String(m.amount.toFixed(2)).replace('.', ',') : ''}"></div>
       <div><label class="lbl" for="mn-cyc">Cada cuánto</label><select class="input" id="mn-cyc">${MANUAL_CYCLES.map(([v, l]) => `<option value="${v}" ${m.cycle === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-      <div><label class="lbl" for="mn-date">Próximo cobro</label><input class="input" type="date" id="mn-date" value="${m.date ? iso(E.analyze([], { manual: [m] }).subs[0]?.next || new Date(m.date)) : iso(today)}"></div>
+      <div><label class="lbl" for="mn-date">Próximo cobro</label><input class="input" type="date" id="mn-date" value="${m.date ? iso(nextOf()) : ''}"></div>
+      <div><label class="lbl" for="mn-end">Último pago <span class="hint">(si tiene fin)</span></label><input class="input" type="date" id="mn-end" value="${m.end ? String(m.end).slice(0, 10) : ''}"></div>
       <div><label class="lbl" for="mn-cat">Categoría</label><select class="input" id="mn-cat">${cats.map(([k, c]) => `<option value="${k}" ${m.cat === k ? 'selected' : ''}>${c.label}</option>`).join('')}</select></div>
+      <div><label class="lbl" for="mn-left">o pagos que quedan</label><input class="input" id="mn-left" inputmode="numeric" placeholder="Ej.: 36"></div>
     </div>
+    <label class="lbl" for="mn-note" style="margin-top:10px">Motivo o nota</label><input class="input" id="mn-note" maxlength="140" placeholder="Ej.: Financiación del Seat, termina en 2029" value="${esc(m.note || '')}">
+    <p class="hint" id="mn-sum" style="margin:10px 0 0;font-size:13px"></p>
+    <p class="hint" style="margin:8px 0 0;font-size:13px">${pro ? `Te avisaremos por email ${P.alertDays || 3} ${(P.alertDays || 3) === 1 ? 'día' : 'días'} antes de cada pago. Puedes cambiarlo en Ajustes.` : 'Lo verás en tu calendario y en «Próximos cobros». Con <b>Pro</b>, además, te avisamos por email antes de cada pago.'}</p>
     <div class="err" id="mn-err" style="margin-top:10px"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn btn-dark" id="mn-save">${m.id ? 'Guardar cambios' : 'Añadir cobro'}</button>${m.id ? '<button class="btn btn-ghost" id="mn-del">Borrar</button>' : ''}</div>`, (bg, close) => {
+    const read = () => {
+      const raw = $('#mn-amt', bg).value.trim();
+      const amount = raw ? Math.round(parseFloat(raw.replace(/\s|€/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) * 100) / 100 : null;
+      const date = $('#mn-date', bg).value || iso(today), cycle = $('#mn-cyc', bg).value;
+      let end = $('#mn-end', bg).value;
+      const left = parseInt($('#mn-left', bg).value, 10);
+      if (!end && left > 0 && left <= 1000) end = iso(E.addCycle(new Date(date + 'T12:00:00'), cycle, left - 1));
+      return { raw, amount, date, cycle, end, left };
+    };
+    const sum = () => {
+      const v = read(); const el = $('#mn-sum', bg);
+      if (!v.end || !(v.amount > 0)) { el.textContent = ''; return; }
+      const r = E.analyze([], { manual: [{ id: 'x', amount: v.amount, cycle: v.cycle, date: v.date + 'T12:00:00', end: v.end + 'T12:00:00' }] }).subs[0];
+      el.innerHTML = r && r.left ? `Te ${r.left === 1 ? 'queda <b>1 pago</b>' : `quedan <b>${r.left} pagos</b>`}: <b>${fmt(r.leftTotal)}</b> hasta el ${fmtLong(r.end)}.` : '';
+    };
+    ['#mn-amt', '#mn-cyc', '#mn-date', '#mn-end', '#mn-left'].forEach(q => $(q, bg).addEventListener('input', sum)); sum();
     $('#mn-save', bg).onclick = () => {
+      const v = read();
       const name = $('#mn-name', bg).value.trim().replace(/\s+/g, ' ');
-      const amount = Math.round(parseFloat($('#mn-amt', bg).value.replace(/\s|€/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')) * 100) / 100;
-      const date = $('#mn-date', bg).value;
+      const note = $('#mn-note', bg).value.trim().replace(/\s+/g, ' ').slice(0, 140);
       const err = t => { $('#mn-err', bg).textContent = t; };
-      if (!name) return err('Ponle un nombre.');
-      if (!(amount > 0) || amount > 100000) return err('Escribe un importe válido, por ejemplo 111,00.');
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return err('Elige la fecha del próximo cobro.');
-      const rec = { id: m.id || rid(), name, amount, cycle: $('#mn-cyc', bg).value, cat: $('#mn-cat', bg).value, date: date + 'T12:00:00' };
+      if (!name && !v.raw && !note) return err('Escribe al menos un nombre, un importe o un motivo.');
+      if (v.raw && !(v.amount > 0 && v.amount <= 100000)) return err('El importe no es válido. Escríbelo así: 210,50. O déjalo vacío.');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return err('La fecha no es válida.');
+      if (v.end && v.end < v.date) return err('El último pago no puede ser antes del próximo cobro.');
+      const cat = $('#mn-cat', bg).value;
+      const rec = { id: m.id || rid(), name: name || (note ? note.slice(0, 40) : E.CATS[cat].label), amount: v.amount, cycle: v.cycle, cat, date: v.date + 'T12:00:00' };
+      if (v.end) rec.end = v.end + 'T12:00:00';
+      if (note) rec.note = note;
       P.manual = m.id ? P.manual.map(x => x.id === m.id ? rec : x) : [...P.manual, rec].slice(-100);
-      Data.save('prefs'); close(); toast(m.id ? 'Cobro actualizado' : `${name} añadido a tus gastos fijos`); route();
+      Data.save('prefs'); close(); toast(m.id ? 'Cobro actualizado' : `${rec.name} añadido a tus cobros`); route();
     };
     if (m.id) $('#mn-del', bg).onclick = e => {
       if (e.target.dataset.sure !== '1') { e.target.dataset.sure = '1'; e.target.textContent = 'Sí, borrarlo'; return; }
