@@ -20,7 +20,7 @@
     "address": "Carrer Afores 2, 25591 Peramea (Baix Pallars), Lleida, España"
   },
   "offer": {
-    "enabled": false,
+    "enabled": true,
     "code": "CYBER50",
     "pct": 50,
     "months": 3,
