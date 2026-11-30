@@ -692,3 +692,4 @@ textarea.input{height:auto;min-height:150px;padding:12px 14px;resize:vertical;fo
 .g-alert.bad{background:var(--red-soft,#FCE9E6);border-color:transparent;color:#5c1d14}
 .fwd-banner{display:flex;gap:12px;align-items:flex-start;background:var(--red-soft,#FCE9E6);color:#7a2618;border-radius:14px;padding:14px 18px;margin-bottom:18px;text-decoration:none;font-size:14.5px;line-height:1.45}
 .fwd-banner svg{flex:none;width:20px;height:20px;margin-top:1px}
+.fwd-banner.warn{background:var(--amber-soft,#FFF4E5);color:#6b3d00}

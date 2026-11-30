@@ -49,6 +49,12 @@ const MONTHS: Record<string, number> = {
   sep: 8, sept: 8, set: 8, september: 8, septiembre: 8, setiembre: 8, oct: 9, october: 9, octubre: 9, nov: 10, november: 10, noviembre: 10,
   dec: 11, dic: 11, december: 11, diciembre: 11,
 };
+/** Hora «de reloj» de España (la que muestran Gmail y Outlook en el reenvío) → instante real, sea cual sea la zona del servidor */
+function madridAt(y: number, mo: number, d: number, h: number, mi: number): Date {
+  const guess = Date.UTC(y, mo, d, h, mi);
+  const wall = (tz: string) => new Date(new Date(guess).toLocaleString("en-US", { timeZone: tz })).getTime();
+  return new Date(guess - (wall("Europe/Madrid") - wall("UTC")));
+}
 /** Fechas como «Tue, Nov 4, 2026 at 10:00 AM», «mar, 4 nov 2026, 10:00», «4 de noviembre de 2026», «04/11/2026». */
 export function looseDate(s: string): Date | null {
   s = s.toLowerCase().replace(/\./g, " ");
@@ -58,7 +64,7 @@ export function looseDate(s: string): Date | null {
   if (time?.[3]?.startsWith("p") && h < 12) h += 12;
   if (time?.[3]?.startsWith("a") && h === 12) h = 0;
   const num = s.match(/\b(\d{1,2})[/-](\d{1,2})[/-](20\d\d)\b/);
-  if (num) { const d = new Date(Number(num[3]), Number(num[2]) - 1, Number(num[1]), h, min); return isNaN(+d) ? null : d; }
+  if (num) { const d = madridAt(Number(num[3]), Number(num[2]) - 1, Number(num[1]), h, min); return isNaN(+d) ? null : d; }
   if (!year) return null;
   const words = s.split(/[^a-záéíóúñ0-9]+/);
   // Se toma el último nombre de mes con un día al lado («mar, 4 nov» → noviembre, no marzo)
@@ -69,7 +75,7 @@ export function looseDate(s: string): Date | null {
     if (n) { mi = i; near = n; }
   });
   if (mi < 0) return null;
-  const d = new Date(Number(year), MONTHS[words[mi]], near, h, min);
+  const d = madridAt(Number(year), MONTHS[words[mi]], near, h, min);
   return isNaN(+d) ? null : d;
 }
 

@@ -11,6 +11,8 @@ let calMonth = null, repMonth = null, subFilter = { q: '', cat: '', status: 'act
 function fwdBanner(view) {
   if (view === 'app-correos' || !Inbound.loaded || Auth.user.demo) return '';
   const bad = Inbound.addresses.filter(a => Inbound.active(a) && Inbound.testState(a) === 'broken');
+  const old = Inbound.addresses.filter(needsFilterUpdate);
+  if (!bad.length && old.length) return `<a href="#app-correos" class="fwd-banner warn">${I.alert}<span><b>Actualiza tu filtro de Gmail para no perder ningún pedido.</b> Tu filtro de ${esc(old.map(a => a.source_email).join(', '))} es de una versión anterior y deja fuera algunas compras. Se arregla en 1 minuto →</span></a>`;
   if (!bad.length) return '';
   return `<a href="#app-correos" class="fwd-banner">${I.alert}<span><b>Tus recibos no nos están llegando.</b> El reenvío de ${esc(bad.map(a => a.source_email).join(', '))} no funciona, así que puede faltar algún gasto. Arréglalo en 2 minutos →</span></a>`;
 }
@@ -456,7 +458,11 @@ function exportCSV() {
 }
 
 /* ---------- Correos / fuentes ---------- */
-const GMAIL_QUERY = 'subject:(recibo OR factura OR receipt OR invoice OR suscripción OR subscription OR renovación OR renewal OR pedido OR order OR compra OR purchase OR pago OR payment OR cargo OR "tu viaje" OR "your trip" OR reserva OR booking OR entrada OR cuota OR membresía OR membership OR préstamo)';
+// v2 (30/11/2026): añade confirmación, gracias por, billete, ticket, transacción, cobro… Si cambia, sube FILTER_V: la app pide actualizar los filtros antiguos
+const GMAIL_QUERY = 'subject:(recibo OR factura OR receipt OR invoice OR suscripción OR subscription OR renovación OR renewal OR pedido OR order OR compra OR purchase OR pago OR payment OR cargo OR cobro OR confirmación OR confirmado OR confirmation OR "gracias por" OR "thank you for" OR "thanks for" OR viaje OR trip OR reserva OR booking OR entrada OR billete OR ticket OR cuota OR membresía OR membership OR préstamo OR transacción OR transaction)';
+const FILTER_V = 2;
+/** Dirección de Gmail cuyo filtro se creó con una búsqueda antigua: hay que actualizarlo para no perder pedidos */
+const needsFilterUpdate = a => a && a.source_email && /@(gmail|googlemail)\.com$/i.test(a.source_email) && Inbound.active(a) && Inbound.state(a) === 'connected' && ((Data.state.prefs.filterV || {})[a.id] || 1) < FILTER_V && new Date(a.created_at) < new Date('2026-11-30T12:00:00Z');
 const gmailU = a => 'https://mail.google.com/mail/u/' + (a && a.source_email && /@(gmail|googlemail)\.com$/i.test(a.source_email) ? encodeURIComponent(a.source_email) : '0') + '/';
 const gmailSearch = (q, a) => gmailU(a) + '#search/' + encodeURIComponent(q);
 let fwdTab = null, guideOpen = null, guideFor = null;
@@ -546,8 +552,11 @@ function addressRow(a) {
       <ol style="margin:8px 0 0 18px;line-height:1.6"><li>En Gmail (ordenador): <b>Ajustes › Ver todos los ajustes › Reenvío y correo POP/IMAP</b>: comprueba que <b>${esc(email)}</b> sigue ahí.</li><li>En <b>Filtros y direcciones bloqueadas</b>: comprueba que hay un filtro que reenvía a esa dirección. Si no, créalo otra vez (paso 2 de abajo).</li><li>Vuelve aquí y pulsa <b>Probar otra vez</b>.</li></ol>
       <div class="g-btns" style="margin-top:8px"><a class="btn btn-ghost btn-sm" href="${gmailU(a)}#settings/filters" target="_blank" rel="noopener">Abrir filtros de Gmail ${EXT}</a><button class="btn btn-dark btn-sm" data-fwdtest="${a.id}">Probar otra vez</button></div></div>`
     : `<div class="fwd-test">${ts === 'ok' ? `<span class="chip green">${I.check} Reenvío comprobado el ${fmtDate(a.test_ok_at)}</span>` : ts === 'running' ? '<span class="chip amber"><span class="spin"></span> Comprobando el reenvío…</span>' : '<span class="hint" style="font-size:13px">¿Te falta algún gasto? Comprueba que el reenvío funciona.</span>'}${ts === 'running' ? '' : `<button class="link" data-fwdtest="${a.id}" style="font-size:13px">Probar el reenvío</button>`}</div>`;
+  const upd = needsFilterUpdate(a) && ts !== 'broken' ? `<div class="g-alert" style="margin-top:10px"><b>Actualiza tu filtro de Gmail (1 minuto).</b> Tu filtro es de una versión anterior y no reenvía algunos pedidos (por ejemplo, los de AliExpress o Zalando). Así se arregla:
+      <ol style="margin:8px 0 0 18px;line-height:1.65"><li>Copia la búsqueda nueva: <button class="btn btn-dark btn-sm" data-copy="${esc(GMAIL_QUERY)}">${I.copy} Copiar búsqueda</button></li><li>Abre los <b>filtros de Gmail</b>, busca el que reenvía a <b>${esc(email)}</b> y pulsa <b>«editar»</b>.</li><li>En <b>«Contiene las palabras»</b>, borra lo que hay y pega la búsqueda. Pulsa <b>Continuar</b> y luego <b>«Actualizar filtro»</b>.</li><li>Vuelve aquí y pulsa <b>Comprobar</b>: te mandamos un «pedido de prueba» y miramos si llega.</li></ol>
+      <div class="g-btns" style="margin-top:8px"><a class="btn btn-ghost btn-sm" href="${gmailU(a)}#settings/filters" target="_blank" rel="noopener">Abrir filtros de Gmail ${EXT}</a><button class="btn btn-dark btn-sm" data-fwdtest="${a.id}" data-kind="pedido">Comprobar</button></div></div>` : '';
   return `<div class="addr${st === 'paused' ? ' off' : ''}"><div class="conn-row">${pill}<small class="conn-note">${esc(ST[2])}</small></div><div class="addr-top"><div class="addr-main"><b>${esc(a.label)}</b><div class="copyline"><code>${esc(email)}</code><button class="btn btn-dark btn-sm" data-copy="${esc(email)}">${I.copy} Copiar</button></div></div>
-    <div class="addr-side"><div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-rename="${a.id}">Renombrar</button><button class="btn btn-ghost btn-sm" data-deladdr="${a.id}" aria-label="Eliminar dirección">${I.x}</button></div></div></div>${verify}${test}</div>`;
+    <div class="addr-side"><div style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" data-rename="${a.id}">Renombrar</button><button class="btn btn-ghost btn-sm" data-deladdr="${a.id}" aria-label="Eliminar dirección">${I.x}</button></div></div></div>${verify}${upd || test}</div>`;
 }
 /** La guía se muestra para la dirección a la que le falte algún paso: primero las no conectadas, luego la más nueva sin filtro. */
 function guideTarget(addrs) {
@@ -769,12 +778,12 @@ function bindAppView(view) {
   $$('[data-fwdtest]').forEach(b => b.addEventListener('click', async () => {
     b.disabled = true;
     try {
-      const r = await Inbound.test(b.dataset.fwdtest);
-      toast(`Te hemos mandado un recibo de prueba a ${r.to}. Si vuelve, lo verás aquí en un minuto.`, 5000); route();
+      const kind = b.dataset.kind || '', r = await Inbound.test(b.dataset.fwdtest, kind);
+      toast(`Te hemos mandado un ${kind === 'pedido' ? 'pedido' : 'recibo'} de prueba a ${r.to}. Lo comprobamos en un minuto.`, 5000); route();
       let n = 0; const iv = setInterval(async () => {
         n++; await Inbound.load().catch(() => {});
         const a = Inbound.addresses.find(x => x.id === b.dataset.fwdtest), st = Inbound.testState(a);
-        if (st !== 'running' || n > 18) { clearInterval(iv); if (st === 'ok') toast('¡El reenvío funciona! Tus recibos llegan bien.', 4000); if (/^#app/.test(location.hash) && !document.querySelector('.modal-bg')) route(); }
+        if (st !== 'running' || n > 18) { clearInterval(iv); if (st === 'ok') { if (kind === 'pedido') { Data.state.prefs.filterV = { ...(Data.state.prefs.filterV || {}), [b.dataset.fwdtest]: FILTER_V }; Data.save('prefs'); } toast(kind === 'pedido' ? '¡Filtro actualizado! Ya no se escapa ningún pedido.' : '¡El reenvío funciona! Tus recibos llegan bien.', 4500); } else if (kind === 'pedido') toast('El pedido de prueba no ha llegado. Revisa que guardaste el filtro con la búsqueda nueva y vuelve a comprobar.', 6000); if (/^#app/.test(location.hash) && !document.querySelector('.modal-bg')) route(); }
       }, 10000);
     } catch (e) { b.disabled = false; toast(e.message, 5000); }
   }));
@@ -817,7 +826,7 @@ function bindAppView(view) {
   $$('[data-fwd]').forEach(b => b.onclick = () => { fwdTab = b.dataset.fwd; guideStep = null; reGuide(); });
   $$('[data-gstep]').forEach(b => b.onclick = () => { const i = +b.dataset.gstep; guideStep = guideStep === i ? null : i; reGuide(); });
   $$('[data-guide]').forEach(b => b.onclick = () => { guideOpen = b.dataset.guide === '1'; reGuide(); });
-  $$('[data-filterdone]').forEach(b => b.onclick = () => { Data.state.prefs.filterDone = { ...(Data.state.prefs.filterDone || {}), [b.dataset.filterdone]: Date.now() }; Data.save('prefs'); toast('¡Perfecto! Tus recibos nuevos llegarán solos.', 4000); reGuide(); });
+  $$('[data-filterdone]').forEach(b => b.onclick = () => { Data.state.prefs.filterDone = { ...(Data.state.prefs.filterDone || {}), [b.dataset.filterdone]: Date.now() }; Data.state.prefs.filterV = { ...(Data.state.prefs.filterV || {}), [b.dataset.filterdone]: FILTER_V }; Data.save('prefs'); toast('¡Perfecto! Tus recibos nuevos llegarán solos.', 4000); reGuide(); });
   if (view === 'app-correos') Inbound.fastWatch(changed => { if (location.hash === '#app-correos' && !document.querySelector('.modal-bg')) reGuide(); if (changed && changed.imported) toast(`¡Listo! Hemos importado ${changed.imported} recibos de tu historial.`, 6000); });
   else Inbound.fastWatch(null);
   $('#addr-new')?.addEventListener('click', e => {

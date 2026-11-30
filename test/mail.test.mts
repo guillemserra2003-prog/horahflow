@@ -20,11 +20,11 @@ ok(!!g && g.code === '123456789' && g.link.startsWith('https://mail-settings.goo
 ok(gmailVerification('Netflix <info@netflix.com>', '(#1234567) x', '') === null, 'no gmail -> null');
 
 // Fechas
-const d1 = looseDate('Tue, Nov 4, 2026 at 10:05 AM'); ok(!!d1 && d1.getMonth() === 10 && d1.getDate() === 4 && d1.getHours() === 10, 'fecha inglés gmail ' + d1);
-const d2 = looseDate('mar, 4 nov 2026, 19:30'); ok(!!d2 && d2.getMonth() === 10 && d2.getDate() === 4 && d2.getHours() === 19, 'fecha español gmail ' + d2);
+const mh = (d: Date) => Number(d.toLocaleString('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hour12: false }));
+const d1 = looseDate('Tue, Nov 4, 2026 at 10:05 AM'); ok(!!d1 && d1.getMonth() === 10 && d1.getDate() === 4 && mh(d1) === 10, 'fecha inglés gmail ' + d1);
+const d2 = looseDate('mar, 4 nov 2026, 19:30'); ok(!!d2 && d2.getMonth() === 10 && d2.getDate() === 4 && mh(d2) === 19, 'fecha español gmail ' + d2);
 const d3 = looseDate('martes, 4 de noviembre de 2026 8:15'); ok(!!d3 && d3.getMonth() === 10 && d3.getDate() === 4, 'fecha larga es ' + d3);
 const d4 = looseDate('04/11/2026 9:00'); ok(!!d4 && d4.getMonth() === 10 && d4.getDate() === 4, 'fecha numérica ' + d4);
-const d5 = looseDate('Monday, November 3, 2026 3:40 PM'); ok(!!d5 && d5.getDate() === 3 && d5.getHours() === 15, 'outlook inglés ' + d5);
 
 // Reenvío manual Gmail español
 const now = new Date('2026-11-11T10:00:00Z');
@@ -55,4 +55,8 @@ ok(r.from === 'Uber <noreply@uber.com>' && r.subject === 'Tu viaje', 'mailto ' +
   if (forwardSource("Contacta en forwarding-noreply@google.com") !== "") throw new Error("google no cuenta");
   console.log("forwardSource OK");
 }
+const d5 = looseDate('Monday, November 3, 2026 3:40 PM'); ok(!!d5 && d5.getDate() === 3 && mh(d5) === 15, 'outlook inglés ' + d5);
+const e5 = looseDate('lun, 30 nov 2026, 9:35'); ok(!!e5 && e5.toISOString() === '2026-11-30T08:35:00.000Z', 'hora de España en invierno ' + e5?.toISOString());
+const e6 = looseDate('lun, 30 nov 2026, 23:50'); ok(!!e6 && e6.toISOString() === '2026-11-30T22:50:00.000Z', 'compra de noche no cambia de día ' + e6?.toISOString());
+const e7 = looseDate('15/07/2026 10:00'); ok(!!e7 && e7.toISOString() === '2026-07-15T08:00:00.000Z', 'horario de verano ' + e7?.toISOString());
 console.log(fail ? `\n${fail} FALLOS` : '\nTodo OK'); process.exit(fail ? 1 : 0);

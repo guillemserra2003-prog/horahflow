@@ -399,9 +399,9 @@ const Inbound = {
   },
   /** Las N direcciones más antiguas son las que funcionan con el plan actual (igual que en el servidor) */
   /** Manda un «recibo de prueba» al correo de origen para comprobar que el reenvío funciona */
-  async test(id) {
+  async test(id, kind = '') {
     const sb = await getSupabase();
-    const { data, error } = await sb.functions.invoke('fwdtest', { body: { address_id: id } });
+    const { data, error } = await sb.functions.invoke('fwdtest', { body: { address_id: id, kind } });
     if (error) { let m = 'No hemos podido mandar la prueba.'; try { m = (await error.context.json()).error || m; } catch {} throw new Error(m); }
     await this.load();
     return data;
