@@ -553,7 +553,7 @@ function addressRow(a) {
       <p style="margin:4px 0 14px;font-size:14.5px">Te mandamos un recibo de prueba a ${esc(a.source_email)} el ${fmtDate(a.test_sent_at)} y no ha vuelto. Arréglalo desde el ordenador:</p>
       <ol class="fix-steps">
         <li><span class="fs-n">1</span><div><b>Comprueba que Gmail sigue reenviando a tu dirección</b><div class="g-btns" style="margin-top:8px"><a class="btn btn-dark btn-sm" href="${gmailU(a)}#settings/fwdandpop" target="_blank" rel="noopener">Abrir «Reenvío» en Gmail ${EXT}</a></div><small class="hint">Tiene que aparecer <b>${esc(email)}</b>. Si no está, añádela otra vez:</small>${gShot('/media/guia/g1.webp', 'Gmail, Reenvío: Añadir una dirección de reenvío, pegar tu dirección y Siguiente')}</div></li>
-        <li><span class="fs-n">2</span><div><b>Vuelve a crear el filtro</b><div class="g-btns" style="margin-top:8px"><a class="btn btn-dark btn-sm" href="${gmailSearch(GMAIL_QUERY, a)}" target="_blank" rel="noopener">Abrir Gmail con la búsqueda ${EXT}</a></div>${gShot('/media/guia/g4.webp', 'Gmail: opciones, Crear filtro, Reenviarlo a tu dirección, Crear filtro')}</div></li>
+        <li><span class="fs-n">2</span><div><b>Vuelve a crear el filtro</b><div class="g-btns" style="margin-top:8px"><a class="btn btn-dark btn-sm" href="${gmailSearch(GMAIL_QUERY, a)}" target="_blank" rel="noopener">Abrir Gmail con la búsqueda ${EXT}</a><button class="btn btn-ghost btn-sm" data-copy="${esc(GMAIL_QUERY)}">${I.copy} Copiar la búsqueda</button></div>${gShot('/media/guia/g4.webp', 'Gmail: opciones, Crear filtro, Reenviarlo a tu dirección, Crear filtro')}</div></li>
         <li><span class="fs-n">3</span><div><b>Comprueba que ya funciona</b><div style="margin-top:8px"><button class="btn btn-green" data-fwdtest="${a.id}">Probar otra vez</button></div></div></li>
       </ol></div>`
     : `<div class="fwd-test">${ts === 'ok' ? `<span class="chip green">${I.check} Reenvío comprobado el ${fmtDate(a.test_ok_at)}</span>` : ts === 'running' ? '<span class="chip amber"><span class="spin"></span> Comprobando el reenvío…</span>' : '<span class="hint" style="font-size:13px">¿Te falta algún gasto? Comprueba que el reenvío funciona.</span>'}${ts === 'running' ? '' : `<button class="link" data-fwdtest="${a.id}" style="font-size:13px">Probar el reenvío</button>`}</div>`;
@@ -561,8 +561,8 @@ function addressRow(a) {
       <div class="fix-head"><b>Actualiza tu filtro de Gmail</b><span class="chip">1 minuto · en el ordenador</span></div>
       <p class="hint" style="margin:4px 0 14px;font-size:14.5px">Tu filtro es de una versión anterior y no reenvía algunos pedidos (AliExpress, Zalando…). Crea uno nuevo; no hace falta borrar el antiguo.</p>
       <ol class="fix-steps">
-        <li><span class="fs-n">1</span><div><b>Abre Gmail con la búsqueda ya escrita</b><div class="g-btns" style="margin-top:8px"><a class="btn btn-dark" href="${gmailSearch(GMAIL_QUERY, a)}" target="_blank" rel="noopener">Abrir Gmail ${EXT}</a></div><small class="hint">Si tienes varias cuentas, comprueba que se abre <b>${esc(a.source_email)}</b>.</small></div></li>
-        <li><span class="fs-n">2</span><div><b>En Gmail, sigue los 4 números</b><small class="hint" style="display:block;margin:2px 0 8px">En el paso ③ elige <b>${esc(email)}</b>.</small>${gShot('/media/guia/g4.webp', 'Gmail: 1 icono de opciones de la barra de búsqueda, 2 Crear filtro, 3 marcar Reenviarlo a y elegir tu dirección, 4 Crear filtro')}</div></li>
+        <li><span class="fs-n">1</span><div><b>Abre Gmail con la búsqueda ya escrita</b><div class="g-btns" style="margin-top:8px"><a class="btn btn-dark" href="${gmailSearch(GMAIL_QUERY, a)}" target="_blank" rel="noopener">Abrir Gmail ${EXT}</a><button class="btn btn-ghost" data-copy="${esc(GMAIL_QUERY)}">${I.copy} Copiar la búsqueda</button></div><small class="hint">Si tienes varias cuentas, comprueba que se abre <b>${esc(a.source_email)}</b>. Si la barra de búsqueda de Gmail sale vacía, pulsa «Copiar la búsqueda», pégala en esa barra y pulsa Intro.</small></div></li>
+        <li><span class="fs-n">2</span><div><b>En Gmail, sigue los 4 números</b><small class="hint" style="display:block;margin:2px 0 8px">En el paso ③ elige tu dirección de HorahFlow: <b>${esc(email)}</b> <button class="link" data-copy="${esc(email)}" style="font-size:13px">Copiar</button></small>${gShot('/media/guia/g4.webp', 'Gmail: 1 icono de opciones de la barra de búsqueda, 2 Crear filtro, 3 marcar Reenviarlo a y elegir tu dirección, 4 Crear filtro')}</div></li>
         <li><span class="fs-n">3</span><div><b>Vuelve aquí y comprueba que funciona</b><small class="hint" style="display:block;margin:2px 0 8px">Te mandamos un «pedido de prueba». Si llega, listo.</small><button class="btn btn-green" data-fwdtest="${a.id}" data-kind="pedido">Comprobar ahora</button></div></li>
       </ol>
       <p class="hint" style="font-size:13px;margin-top:10px">¿Estás en el móvil? Gmail solo deja crear filtros desde el ordenador. Mientras tanto, si te falta una compra, reenvía el correo a <b>${esc(email)}</b>.</p></div>` : '';
@@ -782,6 +782,13 @@ function confirmModal(title, text, label, fn) {
 }
 
 /* ---------- Eventos ---------- */
+// Botones «Copiar»: un solo oyente para toda la app (funciona también en lo que se pinta después)
+if (!window._hfCopy) { window._hfCopy = true; document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return; e.preventDefault();
+  const t = b.dataset.copy;
+  try { await navigator.clipboard.writeText(t); toast('Copiado. Ya puedes pegarlo.'); }
+  catch { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast('Copiado. Ya puedes pegarlo.'); } catch { prompt('Copia este texto:', t); } ta.remove(); }
+}); }
 function bindAppView(view) {
   $('#load-demo')?.addEventListener('click', async () => { await Data.addEmails({ type: 'demo', label: 'Bandeja de ejemplo', account: 'demo@horahflow.com' }, E.demoInbox()); toast('Datos de ejemplo cargados'); location.hash = 'app'; route(); });
   $$('[data-sub]').forEach(r => r.addEventListener('click', e => { if (e.target.closest('.seg')) return; subModal(r.dataset.sub); }));
@@ -832,7 +839,7 @@ function bindAppView(view) {
   $('#cal-next')?.addEventListener('click', () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); route(); });
   $('#export')?.addEventListener('click', exportCSV);
   $('#ai-run')?.addEventListener('click', runAdvice);
-  $$('[data-copy]').forEach(b => b.onclick = async e => { e.preventDefault(); try { await navigator.clipboard.writeText(b.dataset.copy); toast('Copiado'); } catch { prompt('Copia este texto:', b.dataset.copy); } });
+
   const reGuide = () => { const y = scrollY; route(); scrollTo(0, y); };
   $$('[data-fwd]').forEach(b => b.onclick = () => { fwdTab = b.dataset.fwd; guideStep = null; reGuide(); });
   $$('[data-gstep]').forEach(b => b.onclick = () => { const i = +b.dataset.gstep; guideStep = guideStep === i ? null : i; reGuide(); });
