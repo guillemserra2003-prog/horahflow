@@ -3,6 +3,7 @@ title: "Black Friday 2026: cómo aprovechar las ofertas de suscripciones sin aca
 seoTitle: "Black Friday 2026 y suscripciones: pruebas gratis, planes anuales y cómo no caer en la trampa"
 description: Black Friday 2026 es el 27 de noviembre. Cómo aprovechar las ofertas de Netflix, HBO Max, DAZN, Amazon Music o Kindle Unlimited sin que la prueba gratis o el plan anual te salgan caros.
 date: 2026-11-20
+updated: 2026-11-30
 tag: Ahorro
 image: /blog/img/black-friday-suscripciones.webp
 imageAlt: Calendario de Black Friday 2026 con las fechas clave (27 de noviembre y Cyber Monday el 30) y tres reglas para las ofertas de suscripciones
@@ -48,7 +49,7 @@ Antes de apuntarte a nada nuevo, mira qué pagas ahora. Es el momento perfecto p
 
 ## Y después del Black Friday
 
-Las compras de esta semana también son [gastos hormiga](/blog/gastos-hormiga/): 15 € aquí, 30 € allá. Y las pruebas gratis que actives hoy te cobrarán en enero o febrero, cuando ya no te acuerdes.
+Las compras de esta semana también son [gastos hormiga](/blog/gastos-hormiga/): 15 € aquí, 30 € allá. Y las pruebas gratis que actives hoy te cobrarán en enero o febrero, cuando ya no te acuerdes. Tienes el calendario de cobros y cómo cancelar a tiempo en [qué hacer después del Black Friday](/blog/despues-del-black-friday/).
 
 HorahFlow lee los recibos que te llegan al correo y te enseña en el **calendario de gastos** tanto tus compras de Black Friday como las suscripciones nuevas. Con el plan Pro, además, te avisa antes de que una prueba gratis se convierta en un cobro.
 
