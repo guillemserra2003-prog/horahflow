@@ -2,10 +2,10 @@
    HorahFlow · la app
    ========================================================= */
 const TABS = [
-  ['app', 'Resumen', I.home], ['app-suscripciones', 'Suscripciones', I.repeat], ['app-calendario', 'Calendario', I.cal],
+  ['app', 'Resumen', I.home], ['app-mes', 'Mi mes', I.list], ['app-suscripciones', 'Suscripciones', I.repeat], ['app-calendario', 'Calendario', I.cal],
   ['app-ahorro', 'Ahorro', I.leaf], ['app-gastos', 'Gastos', I.receipt], ['app-correos', 'Correos', I.mail], ['app-ajustes', 'Ajustes', I.gear]
 ];
-let calMonth = null, subFilter = { q: '', cat: '', status: 'activa' }, txFilter = { q: '', cat: '', kind: '' }, chatLog = [];
+let calMonth = null, repMonth = null, subFilter = { q: '', cat: '', status: 'activa' }, txFilter = { q: '', cat: '', kind: '' }, chatLog = [];
 
 function appShell(active, content) {
   const a = Data.analysis, u = Auth.user, plan = Auth.plan();
@@ -23,7 +23,7 @@ function appShell(active, content) {
       </div>
     </aside>
     <main class="main">${content}</main>
-    <nav class="mobile-tabs">${TABS.filter(t => t[0] !== 'app-gastos').map(([h, l, i]) => `<a href="#${h}" class="${h === active ? 'on' : ''}">${i}<span>${l}</span></a>`).join('')}</nav>
+    <nav class="mobile-tabs">${TABS.filter(t => t[0] !== 'app-gastos' && t[0] !== 'app-mes').map(([h, l, i]) => `<a href="#${h}" class="${h === active ? 'on' : ''}">${i}<span>${l}</span></a>`).join('')}</nav>
   </div>`;
 }
 
@@ -35,7 +35,7 @@ function renderApp(view) {
   let html;
   if (empty) html = emptyHTML();
   else html = ({
-    'app': overviewHTML, 'app-suscripciones': subsHTML, 'app-calendario': calendarHTML, 'app-ahorro': savingsHTML,
+    'app': overviewHTML, 'app-mes': monthHTML, 'app-suscripciones': subsHTML, 'app-calendario': calendarHTML, 'app-ahorro': savingsHTML,
     'app-gastos': txHTML, 'app-correos': sourcesHTML, 'app-ajustes': settingsHTML
   }[view] || overviewHTML)(a);
   root.innerHTML = appShell(view, html);
@@ -151,6 +151,7 @@ function overviewHTML(a) {
     <div class="card kpi"><div class="l">Gasto variable / mes</div><div class="v num">${fmt(t.oneMonthly)}</div><div class="s">media últimos 3 meses</div></div>
     <div class="card kpi hl"><div class="l">Puedes ahorrar</div><div class="v num">${fmt0(t.yearlyPotential)}</div><div class="s">al año · ${fmt(t.potential)}/mes</div></div>
   </div>
+  ${monthTeaser(a)}
   <div class="grid-2">
     <div class="card"><h3>Brechas detectadas <small>${a.leaks.length}</small></h3>
       ${a.leaks.length ? a.leaks.slice(0, 6).map(leakHTML).join('') : '<p class="hint">No hemos encontrado fugas. ¡Bien hecho!</p>'}
@@ -283,6 +284,62 @@ function subModal(key) {
 }
 function altHTML(x) {
   return `<div class="alt-row"><div><b>${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener" style="border-bottom:1px solid var(--line-2)">${esc(x.n)}</a>` : esc(x.n)}</b><p>${esc(x.d)}</p></div>${x.u ? '<span class="free">Gratis</span>' : ''}</div>`;
+}
+
+/* ---------- Mi mes: informe mensual ---------- */
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+// Gastar más es malo (rojo); gastar menos, bueno (verde)
+function deltaChip(d, vs, small) {
+  if (d === null || d === undefined) return `<span class="chip ${small ? 'sm' : ''}">${vs ? 'Sin datos de ' + vs : 'Nuevo'}</span>`;
+  if (d === 0) return `<span class="chip ${small ? 'sm' : ''}">= ${vs ? 'igual que ' + vs : 'igual'}</span>`;
+  return `<span class="chip ${d > 0 ? 'red' : 'green'} ${small ? 'sm' : ''}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)} %${vs ? ` vs ${vs}` : ''}</span>`;
+}
+function monthTeaser(a) {
+  const now = new Date(), r = E.monthReport(a, now.getFullYear(), now.getMonth(), now);
+  if (!r.total && !r.prev.total) return '';
+  return `<a href="#app-mes" class="card mrep-teaser fade-in"><div><span class="hint" style="font-size:13px;font-weight:700">${cap(r.label)} en lo que va de mes</span><b class="num">${fmt(r.total)}</b></div>
+    <div class="mrep-split sm"><i style="flex:${r.subs || 0.0001}" class="s"></i><i style="flex:${r.one || 0.0001}" class="o"></i></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${deltaChip(r.delta, 'los mismos días de ' + r.prevLabel)}<span class="link" style="font-size:14px">Ver mi mes →</span></div></a>`;
+}
+function monthHTML(a) {
+  const now = new Date();
+  if (!repMonth) repMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const r = E.monthReport(a, repMonth.getFullYear(), repMonth.getMonth(), now);
+  const isNow = r.partial, future = repMonth > now;
+  const vs = r.prevLabel;
+  const title = cap(r.label) + (r.year !== now.getFullYear() ? ' ' + r.year : '');
+  const nav = `<button class="btn btn-ghost btn-sm" id="rep-prev" aria-label="Mes anterior">←</button><b style="min-width:120px;text-align:center">${title}</b><button class="btn btn-ghost btn-sm" id="rep-next" aria-label="Mes siguiente" ${isNow || future ? 'disabled' : ''}>→</button>`;
+  const head = topbar('Mi mes', isNow ? `Lo que llevas gastado en ${r.label}, comparado con los mismos días de ${vs}` : `Todo lo que gastaste en ${r.label}, comparado con ${vs}`, nav);
+  if (!r.total && !r.prev.total) return head + `<div class="card" style="text-align:center;padding:40px"><b>No hay gastos en ${r.label}.</b><p class="hint" style="margin-top:6px">Cuando reenvíes recibos de este mes, aquí verás tu informe.</p></div>`;
+  const diffTxt = r.delta === null ? `Es el primer mes con gastos registrados.` : r.diff > 0 ? `Has gastado <b>${fmt(r.diff)} más</b> que ${isNow ? 'a estas alturas de ' + vs : 'en ' + vs}.` : r.diff < 0 ? `Has gastado <b>${fmt(-r.diff)} menos</b> que ${isNow ? 'a estas alturas de ' + vs : 'en ' + vs}. ¡Bien!` : `Has gastado lo mismo que ${isNow ? 'a estas alturas de ' + vs : 'en ' + vs}.`;
+  const b = r.biggest;
+  const why = b && Math.abs(b.diff) >= 1 && r.delta !== null ? ` El mayor cambio está en <b>${esc(b.label)}</b> (${b.diff > 0 ? '+' : '−'}${fmt(Math.abs(b.diff))}).` : '';
+  const cmax = Math.max(...r.cats.map(c => c.share), 1);
+  return head + `
+  <div class="mrep fade-in">
+    <div class="card mrep-hero">
+      <div><span class="hint" style="font-weight:700;font-size:13px">${isNow ? 'Llevas gastado' : 'Gastaste'}</span><div class="mrep-total num">${fmt(r.total)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${deltaChip(r.delta, vs)}<span class="hint" style="font-size:13px">${r.count} ${r.count === 1 ? 'cargo' : 'cargos'}</span></div>
+        <p style="margin-top:12px;font-size:15px;line-height:1.5">${diffTxt}${why}</p></div>
+      <div class="mrep-parts">
+        <div class="mrep-split"><i style="flex:${r.subs || 0.0001}" class="s"></i><i style="flex:${r.one || 0.0001}" class="o"></i></div>
+        <div class="mrep-legend">
+          <div><span><i class="s"></i>Suscripciones y cobros fijos</span><b class="num">${fmt(r.subs)}</b><small>${r.subsShare} % del mes</small>${deltaChip(r.deltaSubs, '', true)}</div>
+          <div><span><i class="o"></i>Compras y pagos puntuales</span><b class="num">${fmt(r.one)}</b><small>${r.oneShare} % del mes</small>${deltaChip(r.deltaOne, '', true)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2b">
+      <div class="card"><h3>Por categoría <small>% del mes · vs ${vs}</small></h3><div class="bars">
+        ${r.cats.map(c => `<div class="barrow mrep-cat"><span class="name"><i style="background:${c.color}"></i>${esc(c.label)}</span><span class="track"><b style="width:${c.share / cmax * 100}%;background:${c.color}"></b></span><span class="amt num">${fmt(c.amount)}<small>${c.share} %</small></span>${deltaChip(c.delta, '', true)}</div>`).join('')}
+      </div></div>
+      <div class="card"><h3>En qué se fue más dinero</h3>
+        ${r.top.length ? `<table class="table"><tbody>${r.top.map(x => `<tr><td><div class="svc">${logoSq(x.merchant)}<div>${esc(x.merchant)}<small>${x.rec ? 'Fijo' : 'Puntual'}${x.count > 1 ? ` · ${x.count} cargos` : ''}</small></div></div></td><td class="right"><b class="num">${fmt(x.amount)}</b><div class="hint num" style="font-size:12px">${r.total ? Math.round(x.amount / r.total * 100) : 0} %</div></td></tr>`).join('')}</tbody></table>` : '<p class="hint">Aún no hay gastos este mes.</p>'}
+        ${r.newSubs.length ? `<div class="leak" style="padding:14px 0 0"><span class="dot amber">${I.alert}</span><div class="txt"><b>Cobros fijos nuevos este mes</b><p>${r.newSubs.map(esc).join(', ')}. Revisa que los quieras.</p></div></div>` : ''}
+      </div>
+    </div>
+    <p class="hint" style="font-size:13px">Incluye los recibos que nos llegan y los cobros que has añadido a mano. ${Auth.plan().alerts ? 'El día 1 de cada mes te mandamos este resumen por email.' : 'Con Pro te mandamos este resumen por email el día 1 de cada mes.'}</p>
+  </div>`;
 }
 
 /* ---------- Calendario ---------- */
@@ -725,6 +782,8 @@ function bindAppView(view) {
   const live = (id, obj, key, v) => { const el = $(id); if (!el) return; el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => { obj[key] = el.value; const pos = el.selectionStart; route(); const n = $(id); if (n && n.tagName === 'INPUT') { n.focus(); try { n.setSelectionRange(pos, pos); } catch {} } }); };
   live('#sf-q', subFilter, 'q'); live('#sf-cat', subFilter, 'cat'); live('#sf-status', subFilter, 'status');
   live('#tf-q', txFilter, 'q'); live('#tf-cat', txFilter, 'cat'); live('#tf-kind', txFilter, 'kind');
+  $('#rep-prev')?.addEventListener('click', () => { repMonth = new Date(repMonth.getFullYear(), repMonth.getMonth() - 1, 1); route(); });
+  $('#rep-next')?.addEventListener('click', () => { repMonth = new Date(repMonth.getFullYear(), repMonth.getMonth() + 1, 1); route(); });
   $('#cal-prev')?.addEventListener('click', () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1); route(); });
   $('#cal-next')?.addEventListener('click', () => { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1); route(); });
   $('#export')?.addEventListener('click', exportCSV);

@@ -595,6 +595,53 @@
     };
   }
 
+  /* ---------- Informe de un mes: total, comparación con el anterior, suscripciones vs. compras, categorías ---------- */
+  // y, m: año y mes (0-11). Si es el mes en curso, se compara con los mismos días del mes anterior.
+  function monthReport(a, y, m, now = new Date()) {
+    const start = new Date(y, m, 1), end = new Date(y, m + 1, 1);
+    const partial = now >= start && now < end;
+    const cut = partial ? now.getDate() : 31;
+    const pStart = new Date(y, m - 1, 1), pEnd = partial ? new Date(y, m - 1, Math.min(cut, new Date(y, m, 0).getDate()) + 1) : start;
+    const items = [];
+    for (const s of a.subs) {
+      for (const c of s.history) items.push({ date: c.date, amount: c.amount, cat: c.cat || s.cat, merchant: s.merchant, rec: true });
+      // Cobros añadidos a mano: cuentan los pagos que ya han pasado
+      if (s.manual && !s.noAmount) {
+        for (let d = new Date(s.first), k = 0; d < end && d <= now && k < 500; k++, d = addCycle(s.first, s.cycle, k)) {
+          if (s.end && d > s.end) break;
+          if (d >= pStart) items.push({ date: new Date(d), amount: s.amount, cat: s.cat, merchant: s.merchant, rec: true, manual: true });
+        }
+      }
+    }
+    for (const c of a.oneoffs) items.push({ date: c.date, amount: c.amount, cat: c.cat, merchant: c.merchant, rec: false });
+    const sum = (arr, f = () => true) => round2(arr.filter(f).reduce((t, x) => t + x.amount, 0));
+    const cur = items.filter(x => x.date >= start && x.date < end && x.date <= now);
+    const prev = items.filter(x => x.date >= pStart && x.date < pEnd);
+    const pct = (a, b) => b > 0 ? Math.round((a / b - 1) * 100) : null;
+    const total = sum(cur), subsT = sum(cur, x => x.rec), oneT = sum(cur, x => !x.rec);
+    const pTotal = sum(prev), pSubs = sum(prev, x => x.rec), pOne = sum(prev, x => !x.rec);
+    const catKeys = [...new Set([...cur, ...prev].map(x => x.cat))];
+    const cats = catKeys.map(k => {
+      const amount = sum(cur, x => x.cat === k), before = sum(prev, x => x.cat === k);
+      return { key: k, label: (CATS[k] || CATS.otros).label, color: (CATS[k] || CATS.otros).color, amount, prev: before, diff: round2(amount - before),
+        share: total > 0 ? Math.round(amount / total * 100) : 0, delta: pct(amount, before) };
+    }).filter(c => c.amount > 0 || c.prev > 0).sort((p, q) => q.amount - p.amount || q.prev - p.prev);
+    const byMerchant = {};
+    for (const x of cur) { const b = byMerchant[x.merchant] = byMerchant[x.merchant] || { merchant: x.merchant, amount: 0, count: 0, rec: x.rec, cat: x.cat }; b.amount = round2(b.amount + x.amount); b.count++; }
+    const prevMerchants = new Set(prev.filter(x => x.rec).map(x => x.merchant));
+    const label = d => d.toLocaleDateString('es-ES', { month: 'long' });
+    return {
+      y, m, partial, day: cut, label: label(start), prevLabel: label(pStart), year: y,
+      total, subs: subsT, one: oneT, count: cur.length,
+      subsShare: total > 0 ? Math.round(subsT / total * 100) : 0, oneShare: total > 0 ? 100 - Math.round(subsT / total * 100) : 0,
+      prev: { total: pTotal, subs: pSubs, one: pOne },
+      delta: pct(total, pTotal), deltaSubs: pct(subsT, pSubs), deltaOne: pct(oneT, pOne), diff: round2(total - pTotal),
+      cats, top: Object.values(byMerchant).sort((p, q) => q.amount - p.amount).slice(0, 5),
+      newSubs: [...new Set(cur.filter(x => x.rec && !x.manual && !prevMerchants.has(x.merchant)).map(x => x.merchant))],
+      biggest: cats.filter(c => c.prev > 0 || c.amount > 0).sort((p, q) => Math.abs(q.diff) - Math.abs(p.diff))[0] || null
+    };
+  }
+
   function oneoffMonthly(oneoffs, now) {
     const since = new Date(now - 90 * DAY);
     return round2(oneoffs.filter(c => c.date >= since).reduce((a, c) => a + c.amount, 0) / 3);
@@ -745,5 +792,5 @@
     return E.filter(e => new Date(e.date) <= now);
   }
 
-  global.HFEngine = { analyze, toCharge, statementAmount, maybeReceipt, parseEml, parseMbox, parsePasted, htmlToText, demoInbox, extractAmount, CATS, CYCLE, CATALOG, fmt, fmtDate, addCycle };
+  global.HFEngine = { analyze, toCharge, statementAmount, maybeReceipt, parseEml, parseMbox, parsePasted, htmlToText, demoInbox, extractAmount, CATS, CYCLE, CATALOG, fmt, fmtDate, addCycle, monthReport };
 })(typeof window !== 'undefined' ? window : globalThis);

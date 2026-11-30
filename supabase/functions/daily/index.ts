@@ -1,4 +1,5 @@
 // HorahFlow · Avisos diarios por correo (planes Pro y Empresas)
+// El día 1, informe del mes anterior (E.monthReport): total, % frente al mes previo, fijos vs puntuales y categorías.
 // La llama pg_cron cada mañana. Para cada usuario de pago:
 //  · aviso de los cobros que llegan en los próximos días (según «Avisar X días antes»)
 //  · alerta de fugas nuevas: cobros duplicados, subidas de precio y pruebas que pasan a pago
@@ -107,7 +108,7 @@ async function processUser(E: any, apiKey: string, p: any, now: Date, opts: { dr
   const fresh = items.filter((i) => !doneSet.has(i.key));
   const digest = wantDigest && !doneSet.has(digestKey);
   const out: Record<string, unknown> = { cobros: fresh.filter((i) => i.kind === "cobro").length, fugas: fresh.filter((i) => i.kind === "fuga").length, digest };
-  if (opts.dry) return { ...out, dry: true, items: fresh.map((i) => i.text) };
+  if (opts.dry) { const md = madrid(now), r = E.monthReport(a, md.getMonth() === 0 ? md.getFullYear() - 1 : md.getFullYear(), (md.getMonth() + 11) % 12, now); return { ...out, dry: true, items: fresh.map((i) => i.text), month: { label: r.label, total: r.total, delta: r.delta, subs: r.subs, one: r.one } }; }
 
   const name = esc((p.name || "").split(" ")[0] || "");
   if (fresh.length) {
@@ -129,15 +130,36 @@ async function processUser(E: any, apiKey: string, p: any, now: Date, opts: { dr
   }
   if (digest) {
     const t = a.totals;
-    const mes = today.toLocaleDateString("es-ES", { month: "long", year: "numeric", timeZone: "Europe/Madrid" });
-    const top = a.active.slice(0, 5);
-    const inner = table(
-      row("Pagas en recurrentes", `${a.active.length} suscripciones activas`, esc(E.fmt(t.monthlyRec)) + "/mes") +
-      row("Al año", "Si no cambias nada", esc(E.fmt(t.yearlyRec))) +
-      row("Puedes ahorrar", `${a.leaks.length} fugas detectadas`, esc(E.fmt(t.yearlyPotential)) + "/año", "#2F8F5B")) +
-      (top.length ? h2("Tus suscripciones más caras") + table(top.map((s: { merchant: string; monthly: number; cat: string }) => row(esc(s.merchant), esc(E.CATS[s.cat]?.label || ""), esc(E.fmt(s.monthly)) + "/mes")).join("")) : "");
-    await send(apiKey, p.email, `Tu resumen de ${mes} en HorahFlow`, layout(`Tu resumen de ${esc(mes)}`, "Así están tus gastos recurrentes este mes.", inner),
-      `Tu resumen de ${mes}\nRecurrentes: ${E.fmt(t.monthlyRec)}/mes\nAl año: ${E.fmt(t.yearlyRec)}\nPuedes ahorrar: ${E.fmt(t.yearlyPotential)}/año\n\n${SITE}/#app`, `hf-${p.id}-${digestKey}`);
+    // Informe del mes que acaba de terminar, comparado con el anterior
+    const md = madrid(now), py = md.getMonth() === 0 ? md.getFullYear() - 1 : md.getFullYear(), pm = (md.getMonth() + 11) % 12;
+    const r = E.monthReport(a, py, pm, now);
+    const mes = r.label + " de " + r.year;
+    const pill = (d: number | null, big = false) => d === null || d === undefined ? "" : d === 0
+      ? `<span style="display:inline-block;background:#F1F0F5;color:#3D3A4F;border-radius:999px;padding:${big ? "5px 12px" : "2px 8px"};font-size:${big ? 14 : 12}px;font-weight:700">= igual</span>`
+      : `<span style="display:inline-block;background:${d > 0 ? "#FCE9E6" : "#E7F5EC"};color:${d > 0 ? "#C2412D" : "#2F8F5B"};border-radius:999px;padding:${big ? "5px 12px" : "2px 8px"};font-size:${big ? 14 : 12}px;font-weight:700;white-space:nowrap">${d > 0 ? "▲" : "▼"} ${Math.abs(d)} %${big ? " vs " + esc(r.prevLabel) : ""}</span>`;
+    const bar = (pct: number, color: string, h = 10) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-radius:99px;overflow:hidden;background:#F1F0F5"><tr>${pct > 0 ? `<td width="${Math.max(2, pct)}%" style="background:${color};height:${h}px;font-size:0;line-height:0">&nbsp;</td>` : ""}<td style="height:${h}px;font-size:0;line-height:0">&nbsp;</td></tr></table>`;
+    const split = r.total > 0 ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-radius:99px;overflow:hidden;margin:6px 0 10px"><tr>${r.subsShare ? `<td width="${r.subsShare}%" style="background:#3D3A4F;height:14px;font-size:0">&nbsp;</td>` : ""}${r.oneShare ? `<td width="${r.oneShare}%" style="background:#8FD6A3;height:14px;font-size:0">&nbsp;</td>` : ""}</tr></table>` : "";
+    const diffTxt = r.delta === null ? "Es tu primer mes completo con gastos registrados."
+      : r.diff > 0 ? `Gastaste <b>${esc(E.fmt(r.diff))} más</b> que en ${esc(r.prevLabel)}.` : r.diff < 0 ? `Gastaste <b>${esc(E.fmt(-r.diff))} menos</b> que en ${esc(r.prevLabel)}. ¡Bien!` : `Gastaste lo mismo que en ${esc(r.prevLabel)}.`;
+    const b = r.biggest;
+    const why = b && Math.abs(b.diff) >= 1 && r.delta !== null ? ` El mayor cambio, en <b>${esc(b.label)}</b> (${b.diff > 0 ? "+" : "−"}${esc(E.fmt(Math.abs(b.diff)))}).` : "";
+    const hero = `<p style="margin:0;color:#6B6880;font-size:13px;font-weight:700">Gastaste en ${esc(r.label)}</p>
+<p style="margin:2px 0 8px;font-size:36px;font-weight:800;letter-spacing:-.02em">${esc(E.fmt(r.total))}</p>${pill(r.delta, true)}
+<p style="margin:12px 0 4px;font-size:15px;line-height:1.5">${diffTxt}${why}</p>${split}
+${table(row("Suscripciones y cobros fijos", `${r.subsShare} % del mes ${pill(r.deltaSubs)}`, esc(E.fmt(r.subs))) + row("Compras y pagos puntuales", `${r.oneShare} % del mes ${pill(r.deltaOne)}`, esc(E.fmt(r.one))))}`;
+    const cats = r.cats.filter((c: { amount: number }) => c.amount > 0).slice(0, 6).map((c: { label: string; color: string; amount: number; share: number; delta: number | null }) =>
+      `<tr><td style="padding:8px 0;border-top:1px solid #ECEBF1;font-size:14px;font-weight:600;width:38%"><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${c.color};margin-right:6px"></span>${esc(c.label)}</td>
+<td width="34%" style="padding:8px 10px;border-top:1px solid #ECEBF1;width:34%">${bar(c.share, c.color)}</td>
+<td align="right" style="padding:8px 0;border-top:1px solid #ECEBF1;font-size:14px;font-weight:800;white-space:nowrap">${esc(E.fmt(c.amount))}<div style="color:#9A97AB;font-size:11px;font-weight:600">${c.share} % ${pill(c.delta)}</div></td></tr>`).join("");
+    const top = r.top.slice(0, 3).map((x: { merchant: string; amount: number; rec: boolean; count: number }) => row(esc(x.merchant), (x.rec ? "Fijo" : "Puntual") + (x.count > 1 ? ` · ${x.count} cargos` : ""), esc(E.fmt(x.amount)))).join("");
+    const inner = hero + (cats ? h2("Por categoría") + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:6px">${cats}</table>` : "") +
+      (top ? h2("En qué se fue más dinero") + table(top) : "") +
+      (r.newSubs.length ? h2("Cobros fijos nuevos") + `<p style="margin:4px 0 0;font-size:14px;line-height:1.5">${r.newSubs.map(esc).join(", ")}. Revisa que los quieras.</p>` : "") +
+      h2("Tus fijos ahora") + table(row("Pagas en recurrentes", `${a.active.length} activos · ${esc(E.fmt(t.yearlyRec))} al año`, esc(E.fmt(t.monthlyRec)) + "/mes") +
+        (t.yearlyPotential > 0 ? row("Puedes ahorrar", `${a.leaks.length} fugas detectadas`, esc(E.fmt(t.yearlyPotential)) + "/año", "#2F8F5B") : ""));
+    const subj = `Tu resumen de ${r.label}: ${E.fmt(r.total)}${r.delta !== null && r.delta !== 0 ? ` (${r.delta > 0 ? "+" : "−"}${Math.abs(r.delta)} % vs ${r.prevLabel})` : ""}`;
+    await send(apiKey, p.email, subj, layout(`Tu resumen de ${esc(mes)}`, `${name ? name + ", a" : "A"}sí fue tu mes: lo que gastaste, en qué y cómo se compara con ${esc(r.prevLabel)}.`, inner),
+      `Tu resumen de ${mes}\nGastaste: ${E.fmt(r.total)}${r.delta !== null ? ` (${r.delta > 0 ? "+" : ""}${r.delta} % vs ${r.prevLabel})` : ""}\nSuscripciones y fijos: ${E.fmt(r.subs)} (${r.subsShare} %)\nCompras puntuales: ${E.fmt(r.one)} (${r.oneShare} %)\n${r.cats.filter((c: { amount: number }) => c.amount > 0).slice(0, 6).map((c: { label: string; amount: number; share: number }) => `· ${c.label}: ${E.fmt(c.amount)} (${c.share} %)`).join("\n")}\n\n${SITE}/#app-mes`, `hf-${p.id}-${digestKey}`);
     await db.from("alert_log").insert({ user_id: p.id, key: digestKey });
   }
   return { ...out, sent: (fresh.length ? 1 : 0) + (digest ? 1 : 0) };

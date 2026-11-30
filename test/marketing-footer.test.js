@@ -53,3 +53,15 @@ test('las newsletters siguen sin contar', () => {
     assert.strictEqual(E.maybeReceipt(p), false, `no debería ir a revisión: ${p.subject}`);
   }
 });
+
+test('AliExpress: pago confirmado es compra puntual; el aviso de envío no duplica; la promo no cuenta', () => {
+  const foot = ' Descarga la app de AliExpress y consigue ofertas exclusivas. Si no quieres recibir más correos, date de baja aquí.';
+  const mails = [
+    { id: 'a1', from: 'AliExpress <transaction@notice.aliexpress.com>', subject: 'Pedido 3051234567890123: pago confirmado', date: '2026-11-30T09:00:00Z', body: 'Hemos recibido el pago de tu pedido. Número de pedido: 3051234567890123. Subtotal: €21,98 Envío: Gratis Total: €21,98' + foot },
+    { id: 'a2', from: 'AliExpress <transaction@notice.aliexpress.com>', subject: 'Tu pedido 3051234567890123 ha sido enviado', date: '2026-12-02T09:00:00Z', body: 'Tu paquete está en camino. Total del pedido: €21,98' + foot },
+    { id: 'a3', from: 'AliExpress <promotion@deals.aliexpress.com>', subject: '¡Hasta un 70 % de descuento!', date: '2026-11-30T09:00:00Z', body: 'Ofertas exclusivas solo hoy. Desde 0,99 €.' + foot }
+  ];
+  const a = E.analyze(mails, {}, new Date('2026-12-03T12:00:00'));
+  assert.equal(a.charges.length, 1); assert.equal(a.charges[0].amount, 21.98); assert.ok(a.charges[0].purchase);
+  assert.equal(a.subs.length, 0);
+});

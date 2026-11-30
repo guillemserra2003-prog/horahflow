@@ -2,7 +2,7 @@
 // Si el archivo de la web cambia, hay que actualizar ENGINE_SHA256 y volver a desplegar (ver README.md).
 export const ENGINE_URL = "https://horahflow.com/server/engine.js";
 // Se aceptan la versión nueva y la anterior, para que el cambio de la web no deje la función sin motor ni un minuto
-export const ENGINE_SHA256 = ["6e6499fb0c759b0c5d702a001a5a1582574df78fd7052f265b9278cf28f81393", "df319cec9097c84538a51d3f70d694e341f964ba299c387f15ee5d6e24c1ad5a"];
+export const ENGINE_SHA256 = ["df319cec9097c84538a51d3f70d694e341f964ba299c387f15ee5d6e24c1ad5a", "a6a4bfc161568785ab78b15065d411b88433b6f1a61f0d7782651a3f11b5db34"];
 // deno-lint-ignore no-explicit-any
 let cached: any = null;
 // deno-lint-ignore no-explicit-any
