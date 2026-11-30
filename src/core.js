@@ -13,6 +13,25 @@ function offer() {
   const o = CFG.offer; if (!o || !o.enabled || !o.code) return null;
   return Date.now() < new Date(o.until).getTime() ? o : null;
 }
+// Versión nueva publicada mientras la app está abierta: se recarga sola (si no estás escribiendo) para que nadie use código antiguo
+const Updater = {
+  async check() {
+    if (!CFG.build) return;
+    try {
+      const r = await fetch('/version.json', { cache: 'no-store' }); if (!r.ok) return;
+      const { build } = await r.json(); if (!build || build === CFG.build) return;
+      const busy = document.querySelector('.modal-bg,.tour') || (document.activeElement && document.activeElement.matches('input,textarea,select'));
+      if (!busy) location.reload();
+      else if (!this.told) { this.told = true; typeof toast === 'function' && toast('Hay una versión nueva de HorahFlow. Se actualizará al cerrar esta ventana.', 5000); }
+    } catch {}
+  },
+  start() {
+    setInterval(() => this.check(), 5 * 60000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.check(); });
+    addEventListener('focus', () => this.check());
+  }
+};
+Updater.start();
 const E = window.HFEngine;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
