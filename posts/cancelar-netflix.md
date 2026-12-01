@@ -2,7 +2,7 @@
 title: "Cómo cancelar Netflix (y cuánto cuesta en 2026 tras la subida)"
 seoTitle: "Dar de baja Netflix en España (2026): pasos y precios"
 description: Para dar de baja Netflix entra en Cuenta › Gestionar suscripción › Cancelar. Pasos en la web, el móvil y tu operador, qué pasa con tu cuenta y precios en España tras la subida de 2026.
-updated: 2026-11-24
+updated: 2026-12-01
 date: 2026-11-12
 tag: Guías
 image: /blog/img/cancelar-netflix.webp
@@ -70,6 +70,8 @@ Hay tres causas típicas:
 1. **No era la cuenta que pagaba.** Puede que tengas dos cuentas con correos distintos, o que la pague otra persona de la familia con tu tarjeta.
 2. **El cobro viene de otra empresa.** Revisa el concepto del cargo: si pone `APPLE.COM/BILL` o `GOOGLE *Netflix`, la suscripción sigue activa en la tienda de apps.
 3. **Alguien reactivó la cuenta.** Si alguien conserva tu contraseña, puede volver a activarla. Cambia la contraseña y cierra la sesión en todos los dispositivos desde la configuración de la cuenta.
+
+Si no sabes qué plan o qué importe es cada cargo, tienes la guía sobre [el cargo NETFLIX.COM en el banco](/blog/cargo-netflix/).
 
 Si nada de eso explica el cargo, contacta con el servicio de ayuda de Netflix con el correo de la baja a mano. Si no se soluciona, en la guía sobre [cargos que no reconoces en la tarjeta](/blog/cargo-desconocido-tarjeta/) te contamos cómo reclamar al banco y en qué plazos.
 
