@@ -360,6 +360,11 @@ function calendarHTML(a) {
   const push = (d, e) => { if (d.getFullYear() === y && d.getMonth() === m) (events[d.getDate()] = events[d.getDate()] || []).push(e); };
   for (const s of a.subs) {
     for (const c of s.history) push(c.date, { name: s.merchant, amount: c.amount, past: true });
+    // Cobros añadidos a mano: no tienen recibos, así que sus pagos ya pasados se sacan de la fecha y la frecuencia
+    if (s.manual) for (let d = new Date(s.first), k = 0; d <= now && d < new Date(y, m + 1, 1) && k < 500; d = E.addCycle(s.first, s.cycle, ++k)) {
+      if (s.end && d > s.end) break;
+      if (d >= new Date(y, m, 1)) push(d, { name: s.merchant, amount: s.amount, noAmount: s.noAmount, past: true });
+    }
     if (s.status !== 'activa') continue;
     let d = new Date(s.next), k = 0;
     while (d.getFullYear() * 12 + d.getMonth() <= y * 12 + m && k < 60 && !(s.end && d > s.end)) { if (d > now) push(d, { name: s.merchant, amount: s.amount, noAmount: s.noAmount, past: false }); d = addCyc(d, s.cycle); k++; }
@@ -639,7 +644,6 @@ function manualModal(id) {
   const m = P.manual.find(x => x.id === id) || { cycle: 'monthly', cat: 'deudas' };
   const today = new Date(), iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   const cats = Object.entries(E.CATS).filter(([k]) => k !== 'otros').concat([['otros', E.CATS.otros]]);
-  const nextOf = () => { const r = E.analyze([], { manual: [Object.assign({}, m, { amount: m.amount ?? null })] }).subs[0]; return r ? r.next : new Date(m.date); };
   const pro = Auth.plan().alerts;
   modal(`<h2>${m.id ? 'Editar cobro' : 'Añadir un cobro'}</h2>
     <p class="hint" style="margin:6px 0 16px">El coche, un préstamo, el alquiler, el seguro, el colegio… Lo que pagas cada cierto tiempo y no te llega por correo. Solo hace falta lo que sepas: todo es opcional.</p>
@@ -647,7 +651,7 @@ function manualModal(id) {
     <div class="mn-grid">
       <div><label class="lbl" for="mn-amt">Importe (€)</label><input class="input" id="mn-amt" inputmode="decimal" placeholder="Ej.: 210,50" value="${m.amount ? String(m.amount.toFixed(2)).replace('.', ',') : ''}"></div>
       <div><label class="lbl" for="mn-cyc">Cada cuánto</label><select class="input" id="mn-cyc">${MANUAL_CYCLES.map(([v, l]) => `<option value="${v}" ${m.cycle === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
-      <div><label class="lbl" for="mn-date">Próximo cobro</label><input class="input" type="date" id="mn-date" value="${m.date ? iso(nextOf()) : ''}"></div>
+      <div><label class="lbl" for="mn-date">Fecha de cobro</label><input class="input" type="date" id="mn-date" value="${m.date ? String(m.date).slice(0, 10) : ''}"><span class="hint" id="mn-next" style="font-size:12px"></span></div>
       <div><label class="lbl" for="mn-end">Último pago <span class="hint">(si tiene fin)</span></label><input class="input" type="date" id="mn-end" value="${m.end ? String(m.end).slice(0, 10) : ''}"></div>
       <div><label class="lbl" for="mn-cat">Categoría</label><select class="input" id="mn-cat">${cats.map(([k, c]) => `<option value="${k}" ${m.cat === k ? 'selected' : ''}>${c.label}</option>`).join('')}</select></div>
       <div><label class="lbl" for="mn-left">o pagos que quedan</label><input class="input" id="mn-left" inputmode="numeric" placeholder="Ej.: 36"></div>
@@ -668,6 +672,9 @@ function manualModal(id) {
     };
     const sum = () => {
       const v = read(); const el = $('#mn-sum', bg);
+      // Debajo de la fecha: cuándo será el próximo cobro (si la fecha ya pasó, el siguiente)
+      const nx = E.analyze([], { manual: [{ id: 'x', amount: null, cycle: v.cycle, date: v.date + 'T12:00:00' }] }).subs[0];
+      $('#mn-next', bg).textContent = $('#mn-date', bg).value && nx ? 'Próximo cobro: ' + fmtLong(nx.next) : '';
       if (!v.end || !(v.amount > 0)) { el.textContent = ''; return; }
       const r = E.analyze([], { manual: [{ id: 'x', amount: v.amount, cycle: v.cycle, date: v.date + 'T12:00:00', end: v.end + 'T12:00:00' }] }).subs[0];
       el.innerHTML = r && r.left ? `Te ${r.left === 1 ? 'queda <b>1 pago</b>' : `quedan <b>${r.left} pagos</b>`}: <b>${fmt(r.leftTotal)}</b> hasta el ${fmtLong(r.end)}.` : '';
@@ -681,7 +688,13 @@ function manualModal(id) {
       if (!name && !v.raw && !note) return err('Escribe al menos un nombre, un importe o un motivo.');
       if (v.raw && !(v.amount > 0 && v.amount <= 100000)) return err('El importe no es válido. Escríbelo así: 210,50. O déjalo vacío.');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return err('La fecha no es válida.');
-      if (v.end && v.end < v.date) return err('El último pago no puede ser antes del próximo cobro.');
+      if (v.end && v.end < v.date) return err('El último pago no puede ser antes de la fecha de cobro.');
+      // Una fecha a más de un año vista suele ser un año mal puesto: se pide confirmación
+      const sv = $('#mn-save', bg);
+      if (new Date(v.date + 'T12:00:00') - today > 365 * 864e5 && sv.dataset.sure !== v.date) {
+        sv.dataset.sure = v.date; sv.textContent = 'Sí, es correcto';
+        return err(`La fecha es ${fmtLong(new Date(v.date + 'T12:00:00'))}, dentro de más de un año. ¿Es correcta? Si no, cambia el año.`);
+      }
       const cat = $('#mn-cat', bg).value;
       const rec = { id: m.id || rid(), name: name || (note ? note.slice(0, 40) : E.CATS[cat].label), amount: v.amount, cycle: v.cycle, cat, date: v.date + 'T12:00:00' };
       if (v.end) rec.end = v.end + 'T12:00:00';

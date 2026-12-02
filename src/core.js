@@ -36,7 +36,9 @@ const E = window.HFEngine;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmt = E.fmt, fmtDate = E.fmtDate;
+const fmt = E.fmt;
+// El año solo aparece si la fecha está a más de medio año (así «1 dic 2027» no se confunde con este diciembre)
+const fmtDate = d => { const x = new Date(d); return x.toLocaleDateString('es-ES', Math.abs(x - Date.now()) > 180 * 864e5 ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }); };
 const fmt0 = n => (n || 0).toLocaleString('es-ES', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 
 /* ---------- Almacenamiento seguro (con respaldo en memoria) ---------- */
