@@ -1,8 +1,8 @@
 ---
 title: "Cargo «GOOGLE *» en la tarjeta: qué es y cómo cancelar suscripciones de Google Play"
-seoTitle: "GOOGLE * o Google Play Apps en tu banco: qué es y cómo cancelarlo"
-description: GOOGLE * o «Google Play Apps» en tu banco es un cobro de tu cuenta de Google: una app, un juego o una suscripción. Mira cómo saber cuál es, cómo cancelarlo en Android y cómo pedir el reembolso.
-updated: 2026-11-24
+seoTitle: "Cobro de Google Play Apps o GOOGLE * en el banco: qué es"
+description: ¿Un cobro de «Google Play Apps» o GOOGLE * en el banco? Es un cargo de tu cuenta de Google: una app, un juego o una suscripción. Mira cómo saber cuál es, cómo cancelarlo en Android y cómo pedir el reembolso.
+updated: 2026-12-05
 date: 2026-11-16
 tag: Guías
 image: /blog/img/cargo-google-play.webp

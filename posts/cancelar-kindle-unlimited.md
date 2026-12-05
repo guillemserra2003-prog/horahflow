@@ -1,8 +1,8 @@
 ---
 title: "Cómo cancelar Kindle Unlimited (y qué pasa con los libros que tienes prestados)"
-seoTitle: "Cancelar Kindle Unlimited en 1 minuto (y qué pasa con tus libros)"
-description: Kindle Unlimited se cancela en amazon.es › Membresías y suscripciones, no desde el Kindle. Pasos en el ordenador y el móvil, qué pasa con tus libros prestados y cómo no pagar tras la prueba gratis.
-updated: 2026-11-24
+seoTitle: "Cómo cancelar Kindle Unlimited (2026): pasos en el móvil y el PC"
+description: Para cancelar Kindle Unlimited entra en amazon.es › Membresías y suscripciones (desde el Kindle no se puede). Pasos en el ordenador y el móvil, qué pasa con tus libros prestados y cómo no pagar tras la prueba gratis.
+updated: 2026-12-05
 date: 2026-11-20
 tag: Guías
 image: /blog/img/cancelar-kindle-unlimited.webp

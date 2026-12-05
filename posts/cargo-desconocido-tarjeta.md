@@ -1,7 +1,8 @@
 ---
 title: "Un cargo que no reconoces en la tarjeta: qué es y cómo recuperar tu dinero"
-seoTitle: "Cargo desconocido en la tarjeta: qué hacer y cómo reclamar"
-description: Qué hacer si ves un cargo que no reconoces en la tarjeta: cómo saber qué es y cómo reclamarlo al banco. Plazos en España: 13 meses y 8 semanas.
+seoTitle: "Cargo desconocido en la tarjeta: cómo pedir la devolución (2026)"
+description: Qué hacer si ves un cargo que no reconoces en la tarjeta: cómo saber qué es y cómo pedir la devolución del cargo al banco. Plazos en España: 13 meses y 8 semanas.
+updated: 2026-12-05
 date: 2026-11-12
 tag: Guías
 image: /blog/img/cargo-desconocido-tarjeta.webp
@@ -53,7 +54,7 @@ En España, estos casos los regula la normativa de servicios de pago (el Real De
 - **El banco debe devolvértelo como muy tarde al final del día hábil siguiente** a tu aviso, con la misma fecha valor del cargo. La única excepción es que tenga motivos razonables para sospechar fraude por tu parte, y en ese caso debe comunicarlo por escrito al Banco de España.
 - **Es el banco quien debe demostrar** que la operación se autenticó correctamente. Que se usara tu tarjeta no basta para probar que tú la autorizaste.
 - **Si te robaron o perdiste la tarjeta**, por las operaciones anteriores a tu aviso respondes como máximo de 50 €, salvo que haya habido negligencia grave por tu parte (por ejemplo, dar tu PIN o un código de confirmación por teléfono). Por lo que pase después de avisar, no respondes.
-- **Para las domiciliaciones que sí autorizaste**, el plazo para pedir la devolución es de 8 semanas.
+- **Para las domiciliaciones que sí autorizaste**, el plazo para pedir la devolución es de 8 semanas. Tienes cómo hacerlo, y cuándo no conviene, en la guía para [devolver un recibo domiciliado](/blog/devolver-recibo-domiciliado/).
 
 ## Si el banco no responde o te dice que no
 

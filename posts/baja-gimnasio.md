@@ -2,6 +2,7 @@
 title: "Cómo darte de baja del gimnasio sin que te sigan cobrando"
 seoTitle: "Darse de baja del gimnasio: pasos, permanencia y modelo de baja"
 description: Cómo dar de baja el gimnasio paso a paso, qué pasa con la permanencia y el preaviso, qué derechos tienes y un modelo de solicitud para copiar.
+updated: 2026-12-05
 date: 2026-11-12
 tag: Guías
 image: /blog/img/baja-gimnasio.webp
@@ -54,7 +55,7 @@ Ruego me confirméis por escrito la recepción de esta solicitud y la fecha efec
 
 ## ¿Y si devuelvo los recibos en el banco?
 
-Es tentador, pero no es buena idea como forma de darse de baja. Devolver el recibo no cancela el contrato: la deuda sigue ahí y el gimnasio puede reclamártela con recargos o pasársela a una agencia de recobro. Primero, la baja por escrito. Si después de pedirla te siguen cobrando, entonces sí tienes motivo para devolver esos cargos, y ya tienes la prueba de que pediste la baja a tiempo. En nuestra guía para [devolver un cargo que no reconoces](/blog/cargo-desconocido-tarjeta/) te contamos los plazos.
+Es tentador, pero no es buena idea como forma de darse de baja. Devolver el recibo no cancela el contrato: la deuda sigue ahí y el gimnasio puede reclamártela con recargos o pasársela a una agencia de recobro. Primero, la baja por escrito. Si después de pedirla te siguen cobrando, entonces sí tienes motivo para devolver esos cargos, y ya tienes la prueba de que pediste la baja a tiempo. En la guía para [devolver un recibo domiciliado](/blog/devolver-recibo-domiciliado/) te contamos cómo hacerlo y los plazos.
 
 ## Si no te dan de baja: dónde reclamar
 
