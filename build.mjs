@@ -9,6 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import crypto from "node:crypto";
 
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const CFG = JSON.parse(fs.readFileSync(path.join(ROOT, "site.config.json"), "utf8"));
@@ -147,6 +148,7 @@ const fixLegalLinks = h => h.replace(/href="#(privacidad|cookies|terminos|aviso-
 
 /* ---------- plantilla común ---------- */
 const STYLES = SRC("styles.css");
+const CONSENT_V = crypto.createHash("sha256").update(SRC("consent.js")).digest("hex").slice(0, 10);
 const HEAD_COMMON = `<meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -155,7 +157,9 @@ const HEAD_COMMON = `<meta name="theme-color" content="#ffffff">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="Blog de HorahFlow" href="${SITE}/blog/feed.xml">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
-<script defer src="/_vercel/insights/script.js"></script>${CFG.googleVerification ? `\n<meta name="google-site-verification" content="${esc(CFG.googleVerification)}">` : ""}
+<script defer src="/_vercel/insights/script.js"></script>
+<script>window.HF_PIXEL="${String(CFG.metaPixel || '').replace(/\D/g, '')}";</script>
+<script defer src="/assets/consent.js?v=${CONSENT_V}"></script>${CFG.googleVerification ? `\n<meta name="google-site-verification" content="${esc(CFG.googleVerification)}">` : ""}
 <link rel="preload" href="/fonts/manrope.woff" as="font" type="font/woff" crossorigin>
 <style>@font-face{font-family:'Manrope';src:url('/fonts/manrope.woff') format('woff');font-weight:200 800;font-style:normal;font-display:swap}</style>`;
 const metaTags = ({ title, description, canonical, ogImage, ogType = "website" }) => `<title>${esc(title)}</title>
@@ -179,7 +183,7 @@ const footer = () => `<footer class="foot"><div class="wrap">
     <div><img src="/assets/logo.png" alt="HorahFlow" width="520" height="199" style="height:26px;width:auto;margin-bottom:14px"><p style="max-width:300px">Encuentra las fugas de dinero que no ves. Suscripciones, cobros recurrentes y gasto hormiga, en un solo panel.</p></div>
     <div><h4>Producto</h4><a href="/#como-funciona">Cómo funciona</a><a href="/#demo">Demo</a><a href="/#precios">Precios</a><a href="/#registro">Crear cuenta</a></div>
     <div><h4>Recursos</h4><a href="/calculadora-suscripciones/">Calculadora de suscripciones</a><a href="/blog/">Blog</a>${posts.slice(0, 2).map(p => `<a href="/blog/${p.slug}/">${esc(p.short || p.title)}</a>`).join("")}</div>
-    <div><h4>Legal</h4><a href="/seguridad/">Seguridad</a><a href="/privacidad/">Privacidad</a><a href="/cookies/">Cookies</a><a href="/condiciones/">Condiciones</a>${L.legalComplete() ? '<a href="/aviso-legal/">Aviso legal</a>' : ""}<a href="mailto:hola@horahflow.com">hola@horahflow.com</a></div>
+    <div><h4>Legal</h4><a href="/seguridad/">Seguridad</a><a href="/privacidad/">Privacidad</a><a href="/cookies/">Cookies</a><a href="/cookies/" data-cookies>Configurar cookies</a><a href="/condiciones/">Condiciones</a>${L.legalComplete() ? '<a href="/aviso-legal/">Aviso legal</a>' : ""}<a href="mailto:hola@horahflow.com">hola@horahflow.com</a></div>
     <div class="legal"><span>© ${new Date().getFullYear()} HorahFlow · horahflow.com</span><span>Hecho en España</span></div>
   </div></footer>`;
 
@@ -225,6 +229,7 @@ fs.copyFileSync(path.join(ROOT, "src", "engine.js"), path.join(DIST, "server", "
 }
 write(path.join(DIST, "assets/site.css"), STYLES);
 fs.copyFileSync(path.join(ROOT, "src", "calc-mini.js"), path.join(DIST, "assets", "calc-mini.js"));
+fs.copyFileSync(path.join(ROOT, "src", "consent.js"), path.join(DIST, "assets", "consent.js"));
 
 // 1) Portada + app
 const faqCtx = vm.createContext({}); const FAQ = vm.runInContext(SRC("faq.js") + "\n;FAQ", faqCtx);

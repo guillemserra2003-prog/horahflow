@@ -156,7 +156,7 @@ const Auth = {
     if (pass.length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
     const sb = await getSupabase();
     if (sb) {
-      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { name: name.trim() }, emailRedirectTo: location.origin + '/?confirmado=1' } });
+      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: Object.assign({ name: name.trim() }, (window.HFConsent && HFConsent.source()) ? { src: HFConsent.source() } : {}), emailRedirectTo: location.origin + '/?confirmado=1' } });
       if (error) throw new Error(ERR_ES(error.message));
       if (data.user && data.user.identities && data.user.identities.length === 0) throw new Error(ERR_ES('already registered'));
       if (!data.session) return { needsConfirm: true, email };

@@ -3,7 +3,7 @@
    Datos del titular en CFG.legal. El aviso legal solo se muestra
    cuando están completos (LSSI art. 10).
    ========================================================= */
-const LEGAL_UPDATED = '13 de noviembre de 2026';
+const LEGAL_UPDATED = '7 de diciembre de 2026';
 const LG = () => Object.assign({ name: 'Guillem Serra Sentinella', email: 'gserrasentinella@gmail.com', nif: '', address: '' }, CFG.legal || {});
 const legalComplete = () => !!(LG().nif && LG().address);
 
@@ -24,6 +24,8 @@ const LEGAL = {
 <li><b>Tus preferencias en la app:</b> qué suscripciones usas, cuáles has cancelado, avisos, etc.</li>
 <li><b>Datos de pago:</b> si contratas un plan, el pago lo procesa Stripe. HorahFlow no ve ni guarda los datos de tu tarjeta; solo recibimos el estado de tu suscripción.</li>
 <li><b>Estadísticas anónimas de visitas</b> (sin cookies ni identificadores personales), con Vercel Web Analytics.</li>
+<li><b>Origen de tu visita:</b> si llegas desde un enlace de nuestros anuncios, guardamos durante esa sesión del navegador de qué campaña vienes (por ejemplo, «instagram / enero») y, si te registras, lo anotamos en tu cuenta. Nada más.</li>
+<li><b>Medición de anuncios, solo si la aceptas:</b> si aceptas las cookies de Meta, el píxel de Meta recibe que has visitado páginas públicas de horahflow.com y, en su caso, que te has registrado o has contratado un plan, junto con datos técnicos de tu navegador (identificadores de cookie, dirección IP, tipo de dispositivo). <b>Nunca recibe nada de dentro de tu cuenta:</b> ni tus recibos, ni tus importes, ni tu nombre o tu correo.</li>
 <li><b>Datos técnicos mínimos:</b> registros de acceso y seguridad (por ejemplo, dirección IP y hora de inicio de sesión) que generan nuestros proveedores para proteger el servicio.</li>
 </ul>
 <p>No pedimos ni tratamos datos bancarios, ni contraseñas de tu correo, ni datos especialmente protegidos.</p>
@@ -36,8 +38,10 @@ const LEGAL = {
 <li><b>Seguridad y prevención del fraude:</b> interés legítimo en mantener el servicio seguro (art. 6.1.f RGPD).</li>
 <li><b>Correos de servicio</b> (confirmar tu cuenta, cambiar la contraseña, avisos importantes sobre tu cuenta o tu plan): ejecución del contrato. No te enviaremos publicidad sin tu permiso.</li>
 <li><b>Avisos por correo de los planes de pago</b> (próximos cobros, fugas detectadas y resumen mensual): ejecución del contrato. Puedes desactivarlos en Ajustes.</li>
+<li><b>Saber qué campaña trajo cada registro</b> (origen de la visita): interés legítimo en medir qué funciona de nuestra promoción, con el mínimo de datos (art. 6.1.f RGPD).</li>
+<li><b>Medir nuestros anuncios en Facebook e Instagram</b> (píxel de Meta): tu consentimiento (art. 6.1.a RGPD y art. 22.2 LSSI). Puedes retirarlo en cualquier momento desde «Configurar cookies», al pie de la web o en Ajustes, y retirarlo no afecta a nada de lo anterior.</li>
 </ul>
-<p>No vendemos tus datos, no los usamos para publicidad y no tomamos decisiones automatizadas con efectos jurídicos sobre ti.</p>
+<p>No vendemos tus datos, <b>nunca usamos lo que hay en tu cuenta (recibos, importes, suscripciones) para publicidad</b> y no tomamos decisiones automatizadas con efectos jurídicos sobre ti.</p>
 
 <h2>4. Inteligencia artificial</h2>
 <p>Para responder a tus preguntas en Flow, generar tu análisis personalizado y leer recibos poco habituales usamos la IA de Anthropic (Claude) desde nuestro servidor. Solo le enviamos un resumen de tus gastos o el fragmento del recibo, nunca tus correos completos ni tus datos de acceso. Anthropic actúa como encargado del tratamiento y no utiliza estos datos para entrenar sus modelos. Las respuestas de la IA son orientativas y pueden contener errores.</p>
@@ -54,6 +58,7 @@ const LEGAL = {
 <li><b>Resend</b>: envío de los correos del servicio y recepción de los recibos que reenvías a tu dirección de HorahFlow.</li>
 <li><b>Anthropic</b>: inteligencia artificial (ver apartado 4).</li>
 </ul>
+<p><b>Meta Platforms Ireland Limited</b> (Facebook e Instagram), solo si aceptas las cookies de medición: para la recogida y el envío de esos datos desde nuestra web, HorahFlow y Meta somos corresponsables del tratamiento; lo que Meta hace después con ellos lo decide Meta, según su <a class="link" href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener">política de privacidad</a>.</p>
 <p>Algunos de estos proveedores tienen sede en Estados Unidos. Cuando hay transferencias internacionales, se realizan con las garantías previstas en el RGPD: el Marco de Privacidad de Datos UE-EE. UU. o cláusulas contractuales tipo aprobadas por la Comisión Europea.</p>
 
 <h2>7. Cuánto tiempo los conservamos</h2>
@@ -94,30 +99,46 @@ const LEGAL = {
   cookies: {
     title: 'Política de cookies',
     html: () => { const L = LG(); return `
-<p>Esta política explica qué cookies y tecnologías similares usa horahflow.com, conforme al artículo 22.2 de la Ley 34/2002 (LSSI) y la guía de la Agencia Española de Protección de Datos.</p>
+<p>Esta política explica qué cookies y tecnologías similares usa horahflow.com, conforme al artículo 22.2 de la Ley 34/2002 (LSSI) y la guía sobre el uso de cookies de la Agencia Española de Protección de Datos.</p>
 
 <h2>Resumen</h2>
-<p><b>HorahFlow no usa cookies publicitarias, de seguimiento ni de analítica de terceros.</b> Solo usamos el almacenamiento técnico imprescindible para que la web funcione, que no necesita tu consentimiento. Por eso no verás un banner de cookies.</p>
-
-<h2>Qué guardamos en tu navegador</h2>
-<p>En lugar de cookies, usamos el almacenamiento local del navegador (<i>localStorage</i>) para:</p>
 <ul>
-<li><b>Mantener tu sesión iniciada</b> de forma segura (token de acceso de Supabase). Es técnica y necesaria.</li>
-<li><b>Guardar una copia local de tus datos</b> para que la app cargue rápido y funcione aunque falle la conexión un momento. Es técnica y necesaria.</li>
-<li><b>Recordar tus preferencias de uso</b> dentro de la app. Es técnica y necesaria.</li>
+<li><b>Técnicas:</b> las imprescindibles para que la web y tu cuenta funcionen. No necesitan tu consentimiento.</li>
+<li><b>Medición de anuncios (Meta):</b> solo se activan si las aceptas en el aviso de cookies. Si las rechazas o no contestas, no se cargan.</li>
+<li><b>Dentro de tu cuenta nunca se usa nada publicitario</b>: el píxel de Meta no recibe tus recibos, tus importes ni tus datos personales.</li>
 </ul>
-<h2>Estadísticas de visitas sin cookies</h2>
-<p>Para saber cuántas personas visitan la web y qué páginas leen usamos Vercel Web Analytics, que <b>no usa cookies</b>, no guarda tu dirección IP y no permite identificarte ni seguirte entre webs. Solo vemos datos agregados (por ejemplo, «120 visitas al blog hoy»).</p>
-<p>Esta información se queda en tu dispositivo y se borra al cerrar sesión, al eliminar tu cuenta o al limpiar los datos de navegación.</p>
+<p>Puedes cambiar tu elección cuando quieras desde <a class="link" href="/cookies/" data-cookies>Configurar cookies</a> (también al pie de la web y en Ajustes).</p>
 
-<h2>Servicios de terceros</h2>
+<h2>1. Técnicas (siempre activas)</h2>
+<p>Usamos el almacenamiento local del navegador (<i>localStorage</i> y <i>sessionStorage</i>) para:</p>
+<ul>
+<li><b>Mantener tu sesión iniciada</b> de forma segura (token de acceso de Supabase).</li>
+<li><b>Guardar una copia local de tus datos</b> para que la app cargue rápido y funcione aunque falle la conexión un momento.</li>
+<li><b>Recordar tus preferencias</b> dentro de la app y tu elección sobre las cookies (<code>hf:consent</code>, 12 meses).</li>
+<li><b>Recordar el origen de tu visita</b> durante la sesión (<code>hf:src</code>, se borra al cerrar el navegador): de qué campaña nuestra vienes, para saber qué anuncio trajo cada registro. No se comparte con nadie.</li>
+</ul>
+
+<h2>2. Medición de anuncios: píxel de Meta (solo con tu consentimiento)</h2>
+<p>Si las aceptas, cargamos el píxel de Meta (Facebook e Instagram) para saber si nuestros anuncios funcionan: cuántas personas llegan desde ellos y cuántas acaban registrándose o contratando un plan. Le enviamos únicamente tres cosas: que has visitado una página pública de la web, que te has registrado y que has contratado un plan (solo el nombre del plan). Hemos desactivado la lectura automática de botones y textos de la página.</p>
+<table style="width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 14px">
+<tr style="text-align:left;border-bottom:1px solid #e7e5ee"><th style="padding:6px 8px 6px 0">Cookie</th><th style="padding:6px 8px">De quién</th><th style="padding:6px 8px">Para qué</th><th style="padding:6px 0 6px 8px">Duración</th></tr>
+<tr style="border-bottom:1px solid #f0eff4"><td style="padding:6px 8px 6px 0"><code>_fbp</code></td><td style="padding:6px 8px">Meta (en nuestro dominio)</td><td style="padding:6px 8px">Distinguir navegadores para medir los anuncios</td><td style="padding:6px 0 6px 8px">3 meses</td></tr>
+<tr style="border-bottom:1px solid #f0eff4"><td style="padding:6px 8px 6px 0"><code>_fbc</code></td><td style="padding:6px 8px">Meta (en nuestro dominio)</td><td style="padding:6px 8px">Saber que llegaste tras pulsar un anuncio</td><td style="padding:6px 0 6px 8px">3 meses</td></tr>
+<tr><td style="padding:6px 8px 6px 0"><code>fr</code> y otras</td><td style="padding:6px 8px">Meta (facebook.com)</td><td style="padding:6px 8px">Publicidad de Meta, si tienes sesión en Facebook o Instagram</td><td style="padding:6px 0 6px 8px">Hasta 3 meses</td></tr>
+</table>
+<p>Meta puede tratar estos datos fuera de la Unión Europea con las garantías del Marco de Privacidad de Datos UE-EE. UU. Más información en la <a class="link" href="https://www.facebook.com/privacy/policies/cookies/" target="_blank" rel="noopener">política de cookies de Meta</a>. Si retiras tu consentimiento, dejamos de cargar el píxel y borramos las cookies <code>_fbp</code> y <code>_fbc</code> de nuestro dominio; las de facebook.com solo puedes borrarlas tú desde tu navegador.</p>
+
+<h2>3. Estadísticas de visitas sin cookies</h2>
+<p>Para saber cuántas personas visitan la web y qué páginas leen usamos Vercel Web Analytics, que <b>no usa cookies</b>, no guarda tu dirección IP y no permite identificarte ni seguirte entre webs. Solo vemos datos agregados (por ejemplo, «120 visitas al blog hoy»).</p>
+
+<h2>4. Servicios de terceros</h2>
 <ul>
 <li><b>Pago con Stripe:</b> cuando pulsas «Pasar a Pro» vas a una página de Stripe (stripe.com), que usa sus propias cookies necesarias para procesar el pago de forma segura y prevenir el fraude. Consulta la <a class="link" href="https://stripe.com/es/legal/cookies-policy" target="_blank" rel="noopener">política de cookies de Stripe</a>.</li>
 <li><b>Tipografía:</b> la fuente de la web (Manrope) está alojada en nuestro propio servidor; no se conecta con Google ni con otros terceros para cargarla.</li>
 </ul>
 
-<h2>Cómo borrar estos datos</h2>
-<p>Puedes cerrar sesión, eliminar tu cuenta desde Ajustes o borrar los datos del sitio desde la configuración de tu navegador (Chrome, Safari, Firefox o Edge).</p>
+<h2>5. Cómo cambiar tu elección o borrar estos datos</h2>
+<p>Pulsa <a class="link" href="/cookies/" data-cookies>Configurar cookies</a> para aceptar o rechazar la medición de anuncios cuando quieras. También puedes cerrar sesión, eliminar tu cuenta desde Ajustes o borrar los datos del sitio desde la configuración de tu navegador (Chrome, Safari, Firefox o Edge).</p>
 
 <h2>Contacto</h2>
 <p>Si tienes cualquier duda, escríbenos a <a class="link" href="mailto:${esc(L.email)}">${esc(L.email)}</a>.</p>`; }

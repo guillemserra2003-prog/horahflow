@@ -785,7 +785,7 @@ function settingsHTML() {
   <div class="card"><h3>Tutorial</h3><p class="hint" style="font-size:15px;margin-bottom:12px">Repasa en un minuto qué hace cada apartado de HorahFlow.</p><button class="btn btn-ghost btn-sm" id="s-tour">Ver tutorial de nuevo</button></div>
   <div class="card"><h3>Privacidad y datos</h3>
     <p class="hint" style="font-size:15px;margin-bottom:14px">${u.cloud ? `Guardamos ${Data.state.emails.length} fragmentos de recibos (comercio, importe y fecha) en tu cuenta, para verlos desde cualquier dispositivo. Nunca guardamos tus correos completos.` : `Tus recibos se guardan solo en este navegador (${Data.state.emails.length} recibos).`} ${Store.persistent || u.cloud ? '' : '<b>Este navegador no permite guardar datos: se perderán al cerrar la página.</b>'}</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="s-wipe">Borrar todos mis recibos</button>${u.demo ? '' : '<button class="btn btn-ghost btn-sm" id="s-del" style="color:var(--red)">Eliminar mi cuenta</button>'}<button class="btn btn-ghost btn-sm" id="s-out">${I.out} Cerrar sesión</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="s-wipe">Borrar todos mis recibos</button>${u.demo ? '' : '<button class="btn btn-ghost btn-sm" id="s-del" style="color:var(--red)">Eliminar mi cuenta</button>'}<button class="btn btn-ghost btn-sm" id="s-out">${I.out} Cerrar sesión</button><button class="btn btn-ghost btn-sm" data-cookies>Configurar cookies</button></div></div>
   </div>`;
 }
 
@@ -947,7 +947,11 @@ async function paymentReturn() {
   for (let i = 0; i < 8; i++) {
     await new Promise(r => setTimeout(r, 2500));
     await Auth.refreshProfile();
-    if (Auth.plan().id !== 'free') { toast(`¡Plan ${Auth.plan().name} activado! Gracias por apoyar HorahFlow.`, 4000); route(); return; }
+    if (Auth.plan().id !== 'free') {
+      // Conversión para Meta (solo con consentimiento): qué plan, sin importe ni datos de la persona
+      window.HFConsent && HFConsent.track('Subscribe', { content_name: Auth.plan().id });
+      toast(`¡Plan ${Auth.plan().name} activado! Gracias por apoyar HorahFlow.`, 4000); route(); return;
+    }
   }
   toast('Tu pago está procesándose. El plan se activará en unos minutos.', 5000);
 }
