@@ -8,7 +8,7 @@ var FAQ = [
 
   ['¿Necesito dar la contraseña de mi correo o del banco?', 'No, nunca. No tenemos acceso a tu buzón: solo recibimos lo que tú decides reenviar. Tampoco pedimos datos bancarios. Puedes quitar el reenvío o borrar tu dirección privada cuando quieras.', 'Privacidad y seguridad'],
   ['¿Qué guardáis de cada recibo?', 'Solo lo necesario: comercio, importe, fecha, frecuencia y un pequeño fragmento del recibo. Los correos que no son un cobro se descartan al llegar sin guardarse. Nunca guardamos tus correos completos.', 'Privacidad y seguridad'],
-  ['¿Dónde están mis datos?', 'En servidores de la Unión Europea (Frankfurt), protegidos para que solo tú puedas verlos. No vendemos tus datos ni los usamos para publicidad. Puedes borrarlo todo con un botón desde Ajustes.', 'Privacidad y seguridad'],
+  ['¿Dónde están mis datos?', 'En servidores de la Unión Europea (Frankfurt), protegidos para que solo tú puedas verlos. No vendemos tus datos ni usamos lo que hay en tu cuenta para publicidad. Puedes borrarlo todo con un botón desde Ajustes.', 'Privacidad y seguridad'],
   ['¿La inteligencia artificial lee mis correos?', 'No lee tus correos. Cuando le preguntas algo a Flow o pides tu plan de ahorro, solo recibe un resumen de tus gastos (comercios, importes y fechas). Si un recibo es poco habitual, le pasamos solo ese fragmento para entenderlo.', 'Privacidad y seguridad'],
 
   ['¿Puedo cancelar suscripciones desde HorahFlow?', 'Te damos el enlace directo a la página de baja de cada servicio y alternativas gratuitas o más baratas. La baja la confirmas tú en el servicio, así nadie más toca tus cuentas.', 'Funciones'],

@@ -336,7 +336,7 @@ ${related.length ? `<section class="wrap related" style="max-width:1160px;margin
 // 3) Textos legales
 const LEGAL_DESC = {
   privacidad: "Qué datos trata HorahFlow, para qué, con qué proveedores y cómo ejercer tus derechos según el RGPD.",
-  cookies: "HorahFlow no usa cookies publicitarias ni de seguimiento. Te explicamos el almacenamiento técnico que usamos.",
+  cookies: "Qué cookies usa HorahFlow: las técnicas para que la web funcione y, solo si las aceptas, las de Meta para medir nuestros anuncios. Nunca dentro de tu cuenta.",
   terminos: "Condiciones de uso y contratación de HorahFlow: planes, precios con IVA, cancelación y devoluciones en 14 días.",
   "aviso-legal": "Datos del titular de horahflow.com y condiciones de uso del sitio web.",
 };
