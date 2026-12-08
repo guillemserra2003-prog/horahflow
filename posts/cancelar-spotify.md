@@ -2,6 +2,7 @@
 title: "Cómo cancelar Spotify Premium (y cuánto cuesta en 2026)"
 seoTitle: "Cancelar Spotify Premium paso a paso y precios en España 2026"
 description: Cómo darte de baja de Spotify Premium desde la web, el iPhone o tu operador, qué pasa con tus listas, los planes Duo y Familiar, y los precios en España en 2026.
+updated: 2026-12-08
 date: 2026-11-13
 tag: Guías
 image: /blog/img/cancelar-spotify.webp
@@ -65,8 +66,9 @@ Si eres el titular, avisa antes a los demás: al cancelar, todas las cuentas del
 Las causas más habituales:
 
 1. **Tienes otra cuenta de Spotify.** Es muy común tener dos cuentas, por ejemplo una con correo y otra creada con Facebook o Apple, y que la de pago no sea la que usas. Spotify recomienda cerrar sesión y entrar con los otros datos para comprobar si ahí hay un Premium activo.
-2. **El cobro viene de otra empresa.** Si en el banco el cargo aparece como `APPLE.COM/BILL`, la suscripción sigue activa en la App Store. Si viene en la factura del móvil o la fibra, es cosa del operador.
-3. **Eras miembro de un Duo o Familiar.** Salirte del plan no lo cancela: el titular sigue pagando.
+2. **No sabes de qué plan es el cargo.** En la guía del [cargo «Spotify P…» en el banco](/blog/cargo-spotify/) tienes cómo identificarlo por el importe y el historial de pedidos.
+3. **El cobro viene de otra empresa.** Si en el banco el cargo aparece como `APPLE.COM/BILL`, la suscripción sigue activa en la App Store. Si viene en la factura del móvil o la fibra, es cosa del operador.
+4. **Eras miembro de un Duo o Familiar.** Salirte del plan no lo cancela: el titular sigue pagando.
 
 Si nada de eso lo explica, contacta con la ayuda de Spotify con el correo de la baja a mano. Si aun así no se soluciona, en la guía sobre [cargos que no reconoces en la tarjeta](/blog/cargo-desconocido-tarjeta/) te contamos cómo reclamar al banco y en qué plazos.
 
