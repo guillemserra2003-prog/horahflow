@@ -88,6 +88,7 @@ async function applyCustomer(customerId: string) {
   if (!c) return;
   await db.from("profiles").update({
     plan: c.plan, plan_status: c.status, plan_period_end: c.period_end, stripe_subscription_id: c.subscription_id,
+    plan_amount: c.amount, plan_interval: c.interval, plan_discount: !!c.discount, plan_cancel_at_end: !!c.cancel_at_end,
   }).eq("stripe_customer_id", customerId);
 }
 
@@ -131,9 +132,16 @@ Deno.serve(async (req) => {
       case "customer.subscription.deleted": {
         const plan = event.type === "customer.subscription.deleted" ? "free" : planFromSubscription(obj);
         const end = obj.current_period_end ?? obj.items?.data?.[0]?.current_period_end;
+        // Importe y periodicidad del próximo cobro (precio de lista × cantidad; si hay cupón se marca aparte)
+        const items = obj.items?.data || [];
+        const amount = items.reduce((a: number, i: any) => a + (typeof i.price?.unit_amount === "number" ? i.price.unit_amount * (i.quantity ?? 1) : 0), 0);
+        const interval = items[0]?.price?.recurring?.interval ?? null;
+        const discount = !!(obj.discount || (Array.isArray(obj.discounts) && obj.discounts.length) || items.some((i: any) => Array.isArray(i.discounts) && i.discounts.length));
+        const cancelAtEnd = !!(obj.cancel_at_period_end || obj.cancel_at);
         await db.from("stripe_customers").upsert({
           customer_id: obj.customer, subscription_id: obj.id, plan, status: obj.status,
           period_end: end ? new Date(end * 1000).toISOString() : null, updated_at: new Date().toISOString(),
+          amount: items.length ? amount : null, interval, discount, cancel_at_end: cancelAtEnd,
         }, { onConflict: "customer_id" });
         await applyCustomer(obj.customer);
         const live = ["active", "trialing"].includes(obj.status);

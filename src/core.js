@@ -69,6 +69,7 @@ async function hashPass(pass, salt) {
   }
   let h = 0; for (const c of salt + pass) h = (h * 31 + c.charCodeAt(0)) | 0; return 'x' + h;
 }
+const HF_PLAN_ID = 'horahflow-plan';
 const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 
 let supa = null;
@@ -137,9 +138,10 @@ const Auth = {
   async fromSession(session) {
     const sb = await getSupabase();
     const u = session.user;
-    const { data: p } = await sb.from('profiles').select('name,plan,plan_status,plan_period_end,stripe_customer_id').eq('id', u.id).maybeSingle();
+    const { data: p } = await sb.from('profiles').select('name,plan,plan_status,plan_period_end,stripe_customer_id,plan_amount,plan_interval,plan_discount,plan_cancel_at_end').eq('id', u.id).maybeSingle();
     this.user = { id: u.id, email: u.email, name: (p && p.name) || u.user_metadata?.name || u.email.split('@')[0], plan: (p && p.plan) || 'free',
-      planStatus: p?.plan_status, planEnd: p?.plan_period_end, customer: p?.stripe_customer_id, cloud: true };
+      planStatus: p?.plan_status, planEnd: p?.plan_period_end, customer: p?.stripe_customer_id,
+      planAmount: p?.plan_amount, planInterval: p?.plan_interval, planDiscount: !!p?.plan_discount, planCancelAtEnd: !!p?.plan_cancel_at_end, cloud: true };
     await Data.pull();
     return this.user;
   },
@@ -215,7 +217,19 @@ const Auth = {
     const users = Store.get('hf:users', {}); delete users[this.user.email]; Store.set('hf:users', users);
     Store.del('hf:data:' + this.user.email); this.logout();
   },
-  plan() { return PLANS[(this.user && this.user.plan) || 'free'] || PLANS.free; }
+  plan() { return PLANS[(this.user && this.user.plan) || 'free'] || PLANS.free; },
+  // Cuánto y cuándo te cobra HorahFlow (datos que deja el webhook de Stripe en tu perfil)
+  billing() {
+    const u = this.user;
+    if (!u || !u.cloud || u.demo || u.planTest || !u.plan || u.plan === 'free' || !u.planEnd) return null;
+    const next = new Date(u.planEnd); if (isNaN(next)) return null;
+    const yearly = u.planInterval === 'year';
+    const start = new Date(next); if (yearly) start.setFullYear(start.getFullYear() - 1); else start.setMonth(start.getMonth() - 1);
+    const amount = typeof u.planAmount === 'number' && u.planAmount > 0 ? u.planAmount / 100 : null;
+    const live = ['active', 'trialing', 'past_due'].includes(u.planStatus);
+    return { name: 'HorahFlow ' + (PLANS[u.plan] || PLANS.pro).name, amount, cycle: yearly ? 'yearly' : 'monthly', next, start: start.toISOString().slice(0, 10),
+      renews: live && !u.planCancelAtEnd && next > new Date(), ends: live && u.planCancelAtEnd, pastDue: u.planStatus === 'past_due', discount: !!u.planDiscount, status: u.planStatus };
+  }
 };
 
 /* ---------- Datos del usuario ---------- */
@@ -283,7 +297,13 @@ const Data = {
     const histMonths = Auth.plan().history;
     const cutoff = new Date(); cutoff.setMonth(cutoff.getMonth() - histMonths);
     const emails = this.state.emails.filter(e => new Date(e.date) >= cutoff);
-    this.analysis = E.analyze(emails, this.state.prefs);
+    // Tu propio plan de HorahFlow aparece como un cobro automático más (lista, calendario y avisos)
+    const bill = Auth.billing && Auth.billing();
+    const hfOwn = !!bill && bill.renews && !emails.some(e => /horahflow/i.test(String(e.from || '') + ' ' + String(e.subject || '')));
+    const prefs = hfOwn ? Object.assign({}, this.state.prefs, { manual: [...(this.state.prefs.manual || []), {
+      id: HF_PLAN_ID, name: bill.name, amount: bill.amount, cycle: bill.cycle, date: bill.start, cat: 'software' }] }) : this.state.prefs;
+    this.analysis = E.analyze(emails, prefs);
+    if (hfOwn) { const s = this.analysis.subs.find(x => x.manual === HF_PLAN_ID); if (s) { s.next = bill.next; s.hfPlan = true; s.cancel = ''; } }
     this.state.sources.forEach(s => s.count = this.state.emails.filter(e => e.sourceId === s.id || (s.type === 'demo' && e.source === 'demo')).length);
   },
   async addEmails(source, emails, onProgress) {

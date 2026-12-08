@@ -253,7 +253,7 @@ function subsHTML(a) {
   <div class="card" style="padding:12px 10px">
   ${rows.length ? `<table class="table"><thead><tr><th>Servicio</th><th class="hide-m">Frecuencia</th><th class="hide-m">Próximo cobro</th><th class="right">Importe</th><th class="hide-m">¿Lo usas?</th></tr></thead><tbody>
   ${rows.map(s => `<tr class="clickable" data-sub="${esc(s.key)}">
-    <td><div class="svc">${logoSq(s.merchant)}<div>${esc(s.merchant)} ${s.priceUp ? `<span class="chip amber" style="padding:1px 7px;font-size:11px">↑ precio</span>` : ''}${s.trial ? ` <span class="chip amber" style="padding:1px 7px;font-size:11px">era prueba</span>` : ''}${s.manual ? ` <span class="chip" style="padding:1px 7px;font-size:11px">a mano</span>` : ''}<small>${E.CATS[s.cat].label}${s.account ? ' · ' + esc(s.account) : ''}</small></div></div></td>
+    <td><div class="svc">${logoSq(s.merchant)}<div>${esc(s.merchant)} ${s.priceUp ? `<span class="chip amber" style="padding:1px 7px;font-size:11px">↑ precio</span>` : ''}${s.trial ? ` <span class="chip amber" style="padding:1px 7px;font-size:11px">era prueba</span>` : ''}${s.hfPlan ? ` <span class="chip green" style="padding:1px 7px;font-size:11px">automático</span>` : s.manual ? ` <span class="chip" style="padding:1px 7px;font-size:11px">a mano</span>` : ''}<small>${E.CATS[s.cat].label}${s.account ? ' · ' + esc(s.account) : ''}</small></div></div></td>
     <td class="hide-m">${E.CYCLE[s.cycle].label}${s.variable ? ' <span class="hint">· variable</span>' : ''}</td>
     <td class="hide-m">${s.status === 'activa' ? fmtDate(s.next) : `<span class="chip">${s.status === 'cancelada' ? 'Cancelada' : s.status === 'terminada' ? 'Pagado del todo' : 'Último: ' + fmtDate(s.last)}</span>`}</td>
     <td class="right"><b class="num">${amt(s)}</b>${s.cycle !== 'monthly' && !s.noAmount ? `<div class="hint num">${fmt(s.monthly)}/mes</div>` : ''}</td>
@@ -275,17 +275,18 @@ function subModal(key) {
     </div>
     ${s.priceUp ? `<div class="leak" style="padding:0 0 14px">${''}<span class="dot amber">${I.up}</span><div class="txt"><b>Subida de precio</b><p>De ${fmt(s.priceUp.from)} a ${fmt(s.priceUp.to)} desde el ${fmtDate(s.priceUp.date)}.</p></div></div>` : ''}
     ${s.manual && (s.note || s.end) ? `<div class="card" style="padding:12px;margin-bottom:12px">${s.note ? `<div style="margin-bottom:${s.end ? 6 : 0}px"><span class="hint" style="font-size:12px;font-weight:700">Motivo</span><br>${esc(s.note)}</div>` : ''}${s.end ? `<div><span class="hint" style="font-size:12px;font-weight:700">Último pago</span><br>${fmtLong(s.end)}${s.status === 'terminada' ? ' · <b>ya está pagado</b>' : s.left ? ` · te ${s.left === 1 ? 'queda 1 pago' : `quedan ${s.left} pagos`}${s.leftTotal ? ` (${fmt(s.leftTotal)})` : ''}` : ''}</div>` : ''}</div>` : ''}
-    ${s.manual ? `<p class="hint" style="margin:0 0 6px">Cobro añadido a mano. No viene de tus recibos, así que no tiene historial: si cambia el importe o la fecha, edítalo.</p>` : `<h4 style="margin-bottom:8px">Historial de cobros</h4>
+    ${s.hfPlan ? `<p class="hint" style="margin:0 0 6px">Es tu plan de HorahFlow. Lo cobra Stripe automáticamente con tu tarjeta${s.noAmount ? '' : ` (${fmt(s.amount)})`}${Auth.billing()?.discount ? ', con el descuento de tu código mientras dure' : ''}. Las facturas y la tarjeta se gestionan en el portal de pago.</p>` : s.manual ? `<p class="hint" style="margin:0 0 6px">Cobro añadido a mano. No viene de tus recibos, así que no tiene historial: si cambia el importe o la fecha, edítalo.</p>` : `<h4 style="margin-bottom:8px">Historial de cobros</h4>
     <div style="max-height:160px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:18px">
       ${[...s.history].reverse().map(c => `<div style="display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px"><span>${new Date(c.date).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })}</span><b class="num">${fmt(c.amount)}${c.currency !== 'EUR' ? ` <span class="hint">(${c.original} ${c.currency})</span>` : ''}</b></div>`).join('')}
     </div>`}
     ${s.alts && s.alts.length ? `<h4 style="margin-bottom:4px">Alternativas</h4>${s.alts.map(altHTML).join('')}` : ''}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">
       ${s.cancel ? `<a class="btn btn-dark btn-sm" href="${esc(s.cancel)}" target="_blank" rel="noopener">Cómo darse de baja ${I.arrow}</a>` : ''}
-      ${s.manual ? `<button class="btn btn-dark btn-sm" id="m-edit">Editar</button>` : ''}
+      ${s.hfPlan ? (CFG.stripe.portal ? `<a class="btn btn-dark btn-sm" href="${esc(CFG.stripe.portal + '?prefilled_email=' + encodeURIComponent(Auth.user.email))}" target="_blank" rel="noopener">Facturas y tarjeta ${I.arrow}</a>` : '') : `${s.manual ? `<button class="btn btn-dark btn-sm" id="m-edit">Editar</button>` : ''}
       <button class="btn btn-ghost btn-sm" id="m-cancel">${P.cancelled[key] ? 'Marcar como activa' : 'Ya la he cancelado'}</button>
-      ${s.manual ? '' : '<button class="btn btn-ghost btn-sm" id="m-ignore">No es una suscripción</button>'}
+      ${s.manual ? '' : '<button class="btn btn-ghost btn-sm" id="m-ignore">No es una suscripción</button>'}`}
     </div>`, (bg, close) => {
+    if (s.hfPlan) return;
     $('#m-cancel', bg).onclick = () => { if (P.cancelled[key]) delete P.cancelled[key]; else P.cancelled[key] = Date.now(); Data.save('prefs'); close(); toast(P.cancelled[key] ? `${s.merchant} marcada como cancelada` : `${s.merchant} vuelve a estar activa`); route(); };
     if (s.manual) $('#m-edit', bg).onclick = () => { close(); manualModal(s.manual); };
     else $('#m-ignore', bg).onclick = () => { P.ignored[key] = true; Data.save('prefs'); close(); toast(`${s.merchant} ya no se tendrá en cuenta`); route(); };
@@ -763,6 +764,20 @@ function pasteModal() {
   });
 }
 
+/* ---------- Cobro de HorahFlow ---------- */
+function billingBox() {
+  const b = Auth.billing(); if (!b) return '';
+  const day = b.next.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+  const money = b.amount ? fmt(b.amount) : '';
+  const every = b.cycle === 'yearly' ? 'al año' : 'al mes';
+  let head, sub;
+  if (b.pastDue) { head = 'No se pudo cobrar tu plan'; sub = 'Revisa tu tarjeta en «Gestionar suscripción y facturas» para no perder Pro.'; }
+  else if (b.ends) { head = `Tu plan termina el ${day}`; sub = 'Has cancelado la renovación: no se te cobrará nada más. Hasta ese día sigues teniendo Pro.'; }
+  else if (b.renews) { head = `Próximo cobro: ${money ? `<b class="num">${money}</b> el ` : 'el '}${day}`; sub = `${b.name} · ${money ? money + ' ' + every : 'cobro ' + (b.cycle === 'yearly' ? 'anual' : 'mensual')} con tu tarjeta, automático.${b.discount ? ' Si tu código de descuento sigue activo, se aplica en esa factura.' : ''} Si cancelas antes de esa fecha, no se te cobra.`; }
+  else return '';
+  return `<div class="billbox${b.pastDue ? ' warn' : ''}"><div style="font-size:16px">${head}</div><div class="hint" style="font-size:13px;margin-top:4px">${sub}</div></div>`;
+}
+
 /* ---------- Ajustes ---------- */
 function settingsHTML() {
   const u = Auth.user, plan = Auth.plan(), P = Data.state.prefs;
@@ -772,7 +787,7 @@ function settingsHTML() {
     <button class="btn btn-dark" ${u.demo ? 'disabled' : ''}>Guardar</button></form><p class="hint" style="margin-top:10px">Correo de la cuenta: ${esc(u.email)}</p></div>
   <div class="card"><h3>Plan <span class="chip ${plan.id === 'free' ? '' : 'green'}">${plan.name}${u.planTest ? ' · prueba' : ''}</span></h3>
     <p class="hint" style="font-size:15px;margin-bottom:14px">${plan.mailboxes} ${plan.mailboxes === 1 ? 'correo' : 'correos'} · ${plan.history} meses de historial · ${plan.alerts ? 'avisos activados' : 'sin avisos'} · ${plan.export ? 'exportación CSV' : 'sin exportación'}</p>
-    ${u.planEnd && plan.id !== 'free' ? `<p class="hint" style="margin:-6px 0 14px">${u.planStatus === 'canceled' ? 'Termina' : 'Se renueva'} el ${new Date(u.planEnd).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}</p>` : ''}
+    ${billingBox()}
     <div style="display:flex;gap:8px;flex-wrap:wrap">${plan.id === 'free' ? '<button class="btn btn-dark btn-sm" data-buy="pro">Pasar a Pro</button><button class="btn btn-ghost btn-sm" data-buy="business">Plan Empresas</button>' : ''}
     ${u.cloud && (u.customer || plan.id !== 'free') && CFG.stripe.portal ? `<a class="btn btn-ghost btn-sm" href="${esc(CFG.stripe.portal + '?prefilled_email=' + encodeURIComponent(u.email))}" target="_blank" rel="noopener">Gestionar suscripción y facturas</a>` : ''}
     ${!u.cloud && plan.id !== 'free' && !u.demo ? '<button class="btn btn-ghost btn-sm" id="s-down">Volver a Gratis</button>' : ''}</div></div>
