@@ -3,7 +3,7 @@
    Datos del titular en CFG.legal. El aviso legal solo se muestra
    cuando están completos (LSSI art. 10).
    ========================================================= */
-const LEGAL_UPDATED = '7 de diciembre de 2026';
+const LEGAL_UPDATED = '10 de diciembre de 2026';
 const LG = () => Object.assign({ name: 'Guillem Serra Sentinella', email: 'gserrasentinella@gmail.com', nif: '', address: '' }, CFG.legal || {});
 const legalComplete = () => !!(LG().nif && LG().address);
 
@@ -57,6 +57,7 @@ const LEGAL = {
 <li><b>Stripe</b>: pagos y facturación.</li>
 <li><b>Resend</b>: envío de los correos del servicio y recepción de los recibos que reenvías a tu dirección de HorahFlow.</li>
 <li><b>Anthropic</b>: inteligencia artificial (ver apartado 4).</li>
+<li><b>ImprovMX</b>: reenvío de los correos que nos escribes a hola@horahflow.com.</li>
 </ul>
 <p><b>Meta Platforms Ireland Limited</b> (Facebook e Instagram), solo si aceptas las cookies de medición: para la recogida y el envío de esos datos desde nuestra web, HorahFlow y Meta somos corresponsables del tratamiento; lo que Meta hace después con ellos lo decide Meta, según su <a class="link" href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener">política de privacidad</a>.</p>
 <p>Algunos de estos proveedores tienen sede en Estados Unidos. Cuando hay transferencias internacionales, se realizan con las garantías previstas en el RGPD: el Marco de Privacidad de Datos UE-EE. UU. o cláusulas contractuales tipo aprobadas por la Comisión Europea.</p>
@@ -70,7 +71,7 @@ const LEGAL = {
 </ul>
 
 <h2>8. Tus derechos</h2>
-<p>Puedes ejercer en cualquier momento tus derechos de <b>acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad</b>, así como <b>retirar tu consentimiento</b>, escribiendo a <a class="link" href="mailto:${esc(L.email)}">${esc(L.email)}</a>. Muchas de estas acciones las puedes hacer tú mismo desde <b>Ajustes</b> (editar tu nombre, borrar tus recibos, eliminar tu cuenta, exportar tus datos en el plan Pro).</p>
+<p>Puedes ejercer en cualquier momento tus derechos de <b>acceso, rectificación, supresión, oposición, limitación del tratamiento y portabilidad</b>, así como <b>retirar tu consentimiento</b>, escribiendo a <a class="link" href="mailto:${esc(L.email)}">${esc(L.email)}</a>. Muchas de estas acciones las puedes hacer tú mismo desde <b>Ajustes</b> (editar tu nombre, borrar tus recibos, eliminar tu cuenta, exportar tus datos en el plan Pro). En cualquier plan, también el Gratis, puedes pedirnos por correo una copia de tus datos en un formato estándar y te la enviaremos sin coste.</p>
 <p>Si consideras que no hemos atendido bien tu solicitud, puedes reclamar ante la <a class="link" href="https://www.aepd.es" target="_blank" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
 
 <h2>9. Seguridad</h2>
