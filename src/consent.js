@@ -84,7 +84,8 @@
     + '#hf-cc .main{background:#15141a;color:#fff;border:1.5px solid #15141a}#hf-cc .sec{background:#fff;color:#15141a;border:1.5px solid #d8d6e0}'
     + '#hf-cc .opt{border:1px solid #ecebf1;border-radius:12px;padding:12px;margin:0 0 10px;display:flex;gap:12px;align-items:flex-start}#hf-cc .opt b{display:block}#hf-cc .opt span{color:#62606f;font-size:13px}'
     + '#hf-cc input[type=checkbox]{width:22px;height:22px;flex:0 0 22px;margin-top:2px;accent-color:#15141a}#hf-cc button:focus-visible,#hf-cc input:focus-visible,#hf-cc a:focus-visible{outline:3px solid #6d5dfc;outline-offset:2px}'
-    + '@media (max-width:520px){#hf-cc{left:10px;right:10px;bottom:10px;padding:14px 14px 12px;font-size:13.5px}#hf-cc h2{font-size:15px;margin-bottom:4px}#hf-cc p{margin-bottom:10px}#hf-cc .r button{flex:1 1 0;min-width:0;padding:10px 8px}}';
+    + '#hf-cc .lnk{all:unset;cursor:pointer;font-weight:700;text-decoration:underline;color:#15141a;display:inline-block;padding:11px 4px;margin:-11px 0;min-height:18px}#hf-cc:not(.det) h2{display:none}'
+    + '@media (max-width:520px){#hf-cc{left:10px;right:10px;bottom:10px;padding:14px 14px 12px;font-size:13.5px}#hf-cc h2{font-size:15px;margin-bottom:4px}#hf-cc p{margin-bottom:10px}#hf-cc .r button{flex:1 1 0;min-width:0;padding:8px;min-height:40px}#hf-cc:not(.det){padding:12px 12px 10px;font-size:13px}#hf-cc:not(.det) p{margin-bottom:8px}}';
   function el(html) { var d = document.createElement('div'); d.innerHTML = html; return d.firstChild; }
   function close() { var b = document.getElementById('hf-cc'); if (b) b.remove(); }
 
@@ -92,16 +93,15 @@
     close();
     if (!document.getElementById('hf-cc-css')) { var s = document.createElement('style'); s.id = 'hf-cc-css'; s.textContent = CSS; document.head.appendChild(s); }
     var ads = !!(state && state.ads);
-    var html = '<div id="hf-cc" role="region" aria-label="Aviso de cookies">'
+    var html = '<div id="hf-cc"' + (detail ? ' class="det"' : '') + ' role="region" aria-label="Aviso de cookies">'
       + '<h2>Cookies</h2>'
       + (detail
         ? '<p>Elige qué permites. Puedes cambiarlo cuando quieras desde «Configurar cookies», al pie de la web.</p>'
           + '<label class="opt"><input type="checkbox" checked disabled><div><b>Técnicas (siempre activas)</b><span>Mantienen tu sesión iniciada y guardan tus preferencias. Sin ellas la web no funciona.</span></div></label>'
           + '<label class="opt"><input type="checkbox" id="hf-cc-ads"' + (ads ? ' checked' : '') + '><div><b>Medición de anuncios (Meta)</b><span>Nos dicen si alguien llegó desde un anuncio nuestro de Facebook o Instagram y si acabó registrándose. No enviamos nada de tu cuenta ni de tus gastos.</span></div></label>'
           + '<div class="r"><button type="button" class="sec" data-a="save">Guardar mi elección</button><button type="button" class="main" data-a="yes">Aceptar todas</button></div>'
-        : '<p>Usamos cookies técnicas para que la web funcione y, solo si aceptas, cookies de Meta para saber si nuestros anuncios funcionan. Nunca se usan dentro de tu cuenta. <a href="/cookies/">Más información</a></p>'
-          + '<div class="r"><button type="button" class="main" data-a="no">Rechazar</button><button type="button" class="main" data-a="yes">Aceptar</button></div>'
-          + '<div class="r" style="margin-top:8px"><button type="button" class="sec" data-a="cfg" style="min-height:40px">Configurar</button></div>')
+        : '<p>Solo si aceptas, usamos cookies de Meta para saber si nuestros anuncios funcionan. Nunca dentro de tu cuenta. <a href="/cookies/">Más info</a> · <button type="button" class="lnk" data-a="cfg">Configurar</button></p>'
+          + '<div class="r"><button type="button" class="main" data-a="no">Rechazar</button><button type="button" class="main" data-a="yes">Aceptar</button></div>')
       + '</div>';
     var box = el(html);
     box.addEventListener('click', function (e) {

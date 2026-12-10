@@ -8,6 +8,22 @@ const PANEL_SHOTS = [
   ['calendario', 'Calendario', 'Qué día te cobra cada uno'],
   ['ahorro', 'Ahorro', 'Alternativas y plan con IA']
 ];
+
+/* Portada: si llegas desde un anuncio, el titular repite lo que acabas de ver */
+function heroCopy() {
+  const base = { eyebrow: 'Tu correo ya sabe en qué gastas', h1: 'Descubre <em>a dónde se va</em> tu dinero sin darte cuenta.',
+    lead: 'HorahFlow lee los recibos de tu correo, detecta cada suscripción y cobro recurrente, y te dice dónde están tus fugas de dinero y cómo cerrarlas.', cta: 'Empezar gratis' };
+  let src = null; try { src = window.HFConsent && HFConsent.source(); } catch {}
+  const c = src && src.source === 'meta' ? String(src.content || '') : '';
+  if (c === 'video_a') return { eyebrow: '¿APPLE.COM/BILL, PAYPAL *, GOOGLE *…?', h1: 'Descubre <em>qué es cada cargo</em> de tu banco.',
+    lead: 'HorahFlow lee tus recibos y te enseña todas tus suscripciones, cuánto te cuestan al año y cuándo te van a cobrar. Gratis y sin conectar el banco.', cta: 'Ver mis suscripciones gratis' };
+  if (c === 'video_b') return { eyebrow: 'Renovaciones, pruebas gratis, subidas de precio', h1: 'Que no te cobren <em>por olvidarte</em>.',
+    lead: 'HorahFlow te enseña todas tus suscripciones en una lista y el día exacto en que te va a cobrar cada una. Gratis y sin conectar el banco.', cta: 'Ver mis suscripciones gratis' };
+  return base;
+}
+/* Embudo: cuántos abren el registro y cuántos lo terminan (Vercel Analytics, sin cookies) */
+function hfEvent(name, data) { try { window.va && window.va('event', Object.assign({ name }, data ? { data } : {})); } catch {} }
+
 function bindShots() {
   const box = $('.shots'); if (!box) return;
   const tabs = $$('.shot-tab', box), imgs = $$('.shot-imgs picture', box);
@@ -108,15 +124,16 @@ function renderLanding(scrollTo) {
   const demo = E.analyze(E.demoInbox());
   const t = demo.totals;
   const topSubs = demo.subs.slice(0, 4);
+  const H = heroCopy();
   root.innerHTML = navHTML() + `
   <main>
   <section class="hero"><div class="wrap grid">
     <div class="fade-in">
-      <span class="eyebrow"><i></i>Tu correo ya sabe en qué gastas</span>
-      <h1 class="display">Descubre <em>a dónde se va</em> tu dinero sin darte cuenta.</h1>
-      <p class="lead">HorahFlow lee los recibos de tu correo, detecta cada suscripción y cobro recurrente, y te dice dónde están tus fugas de dinero y cómo cerrarlas.</p>
+      <span class="eyebrow"><i></i>${H.eyebrow}</span>
+      <h1 class="display">${H.h1}</h1>
+      <p class="lead">${H.lead}</p>
       <div class="ctas">
-        <a class="btn btn-dark" href="#registro">Empezar gratis ${I.arrow}</a>
+        <a class="btn btn-dark" href="#registro">${H.cta} ${I.arrow}</a>
         <a class="btn btn-ghost" href="#demo">Ver la demo</a>
       </div>
       <div class="proof"><span>${I.shield} Sin contraseñas</span><span>${I.zap} Resultados en 1 minuto</span><span>${I.check} Sin tarjeta</span></div>
@@ -408,19 +425,23 @@ function renderAuth(mode) {
       <p style="margin-top:22px;font-size:15px;text-align:center">${reg ? '¿Ya tienes cuenta? <a class="link" href="#entrar">Entra</a>' : '¿Aún no tienes cuenta? <a class="link" href="#registro">Créala gratis</a>'}</p>
     </form></div></div>`;
   window.scrollTo(0, 0);
-  $('#f-demo').onclick = () => { Auth.demo(); location.hash = 'app'; };
+  const srcC = (() => { try { const x = window.HFConsent && HFConsent.source(); return x ? [x.source, x.content].filter(Boolean).join('/') : 'directo'; } catch { return 'directo'; } })();
+  if (reg) hfEvent('registro_abierto', { origen: srcC });
+  $('#f-demo').onclick = () => { hfEvent('demo_desde_registro', { origen: srcC }); Auth.demo(); location.hash = 'app'; };
   $('#auth-form').onsubmit = async e => {
     e.preventDefault(); const btn = $('#f-btn'); $('#f-err').textContent = ''; btn.disabled = true;
     try {
       if (reg) {
+        hfEvent('registro_enviado', { origen: srcC });
         const r = await Auth.register($('#f-name').value, $('#f-email').value, $('#f-pass').value);
+        hfEvent('registro_ok', { origen: srcC });
         window.HFConsent && HFConsent.track('CompleteRegistration');
         if (r && r.needsConfirm) { confirmScreen(r.email); return; }
       } else await Auth.login($('#f-email').value, $('#f-pass').value);
       const want = sessionGet('hf:wantPlan');
       location.hash = reg ? 'app-correos' : 'app';
       if (want) setTimeout(() => checkout(want), 300);
-    } catch (err) { $('#f-err').textContent = ERR_ES(err.message || String(err)); btn.disabled = false; }
+    } catch (err) { if (reg) hfEvent('registro_error', { motivo: String(err.message || err).slice(0, 60) }); $('#f-err').textContent = ERR_ES(err.message || String(err)); btn.disabled = false; }
   };
   $('#f-forgot')?.addEventListener('click', async () => {
     const email = $('#f-email').value.trim();
