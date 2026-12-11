@@ -200,8 +200,12 @@
   });
 
   var lastText = '';
+  var usedSent = false;
+  function ev(name, data) { try { window.va && window.va('event', data ? { name: name, data: data } : { name: name }); } catch (e) {} }
   function totals() {
     var on = items.filter(function (it) { return it.on && it.price > 0; });
+    if (on.length && !usedSent) { usedSent = true; ev('calc_usada'); }
+    document.getElementById('r-cta').textContent = on.length ? 'Encuentra también las que se te olvidan, gratis' : '¿Se te olvida alguna? Encuéntralas gratis';
     var m = on.reduce(function (s, it) { return s + it.price; }, 0);
     var unused = on.filter(function (it) { return it.unused; }).reduce(function (s, it) { return s + it.price; }, 0);
     document.getElementById('r-month').textContent = eur(Math.round(m * 100) / 100);
@@ -226,6 +230,7 @@
     if (navigator.share && matchMedia('(max-width:960px)').matches) { navigator.share({ text: txt }).catch(function () {}); return; }
     (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast('Resultado copiado'); }, function () { prompt('Copia el texto:', txt); });
   });
+  document.getElementById('r-cta').addEventListener('click', function () { ev('calc_cta', { marcadas: String(items.filter(function (it) { return it.on && it.price > 0; }).length) }); });
   var res = document.getElementById('calc-res'), tg = document.getElementById('calc-tg');
   if (matchMedia('(max-width:960px)').matches) res.classList.add('collapsed');
   tg.addEventListener('click', function () { var c = res.classList.toggle('collapsed'); tg.textContent = c ? 'Ver detalle ▲' : 'Ocultar ▼'; });
